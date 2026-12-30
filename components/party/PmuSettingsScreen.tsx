@@ -1,0 +1,199 @@
+import { ArrowLeft, Beer, Flame, Minus, Send } from 'lucide-react';
+import clsx from 'clsx';
+import type { LucideIcon } from 'lucide-react';
+
+type Outcome = 'give' | 'neutral' | 'drink';
+
+interface PmuRule {
+  rank: string;
+  label: string;
+  outcome: Outcome;
+}
+
+const SOFT_RULES: PmuRule[] = [{ rank: '1er', label: 'Distribue 2× la mise', outcome: 'give' }];
+
+const HARDCORE_RULES: PmuRule[] = [
+  { rank: '1er', label: 'Distribue 2× la mise', outcome: 'give' },
+  { rank: '2e', label: 'Rien, il s’en sort', outcome: 'neutral' },
+  { rank: '3e', label: 'Boit 1× la mise', outcome: 'drink' },
+  { rank: '4e', label: 'Boit 2× la mise', outcome: 'drink' }
+];
+
+const outcomeStyles: Record<Outcome, { icon: LucideIcon; className: string }> = {
+  give: { icon: Send, className: 'bg-neon-cyan/15 text-neon-cyan' },
+  neutral: { icon: Minus, className: 'bg-white/5 text-zinc-400' },
+  drink: { icon: Beer, className: 'bg-neon-pink/15 text-neon-pink' }
+};
+
+export interface HardcoreSwitchProps {
+  checked: boolean;
+  onCheckedChange: (checked: boolean) => void;
+}
+
+export function HardcoreSwitch({ checked, onCheckedChange }: HardcoreSwitchProps) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby="hardcore-label"
+      aria-describedby="hardcore-desc"
+      onClick={() => onCheckedChange(!checked)}
+      className={clsx(
+        'flex min-h-[72px] w-full items-center gap-4 rounded-3xl border p-4 text-left backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber focus-visible:ring-offset-2 focus-visible:ring-offset-abyss',
+        checked
+          ? 'border-neon-amber/60 bg-zinc-900 shadow-[0_0_28px_-6px_rgba(245,158,11,0.7)]'
+          : 'border-white/10 bg-zinc-900/80'
+      )}
+    >
+      <span
+        className={clsx(
+          'flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors',
+          checked ? 'bg-neon-amber/15 text-neon-amber' : 'bg-white/5 text-zinc-500'
+        )}
+      >
+        <Flame className="h-6 w-6" aria-hidden="true" />
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span id="hardcore-label" className="font-display text-2xl leading-none tracking-wide text-zinc-50">
+          Hardcore
+        </span>
+        <span id="hardcore-desc" className="text-sm leading-relaxed text-zinc-400">
+          {checked ? 'Jusqu’au 3e cheval' : 'Jusqu’au 1er cheval'}
+        </span>
+      </span>
+      <span className="flex shrink-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className={clsx('w-8 text-right text-xs font-bold tracking-wider', checked ? 'text-neon-amber' : 'text-zinc-500')}
+        >
+          {checked ? 'ON' : 'OFF'}
+        </span>
+        <span
+          aria-hidden="true"
+          className={clsx(
+            'relative h-8 w-14 rounded-full transition-colors',
+            checked ? 'bg-neon-amber' : 'bg-zinc-700'
+          )}
+        >
+          <span
+            className={clsx(
+              'absolute left-1 top-1 h-6 w-6 rounded-full bg-zinc-50 shadow transition-transform',
+              checked && 'translate-x-6'
+            )}
+          />
+        </span>
+      </span>
+    </button>
+  );
+}
+
+function RuleRow({ rule }: { rule: PmuRule }) {
+  const { icon: Icon, className } = outcomeStyles[rule.outcome];
+  return (
+    <li className="flex min-h-[48px] items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-3 py-2">
+      <span className="w-10 shrink-0 font-display text-2xl leading-none tracking-wide text-zinc-50">{rule.rank}</span>
+      <span className="min-w-0 flex-1 text-[15px] font-medium text-zinc-200">{rule.label}</span>
+      <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', className)}>
+        <Icon className="h-4 w-4" aria-hidden="true" />
+      </span>
+    </li>
+  );
+}
+
+export interface PmuRulesRecapProps {
+  hardcore: boolean;
+}
+
+export function PmuRulesRecap({ hardcore }: PmuRulesRecapProps) {
+  const rules = hardcore ? HARDCORE_RULES : SOFT_RULES;
+
+  return (
+    <section
+      aria-live="polite"
+      aria-labelledby="pmu-recap-title"
+      className="flex flex-col gap-3 rounded-3xl border border-white/10 bg-zinc-900/80 p-4 backdrop-blur-md"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h2 id="pmu-recap-title" className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
+          Rappel des règles
+        </h2>
+        <span
+          className={clsx(
+            'rounded-full px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider',
+            hardcore ? 'bg-neon-amber/15 text-neon-amber' : 'bg-neon-cyan/15 text-neon-cyan'
+          )}
+        >
+          {hardcore ? 'Hardcore' : 'Normal'}
+        </span>
+      </div>
+      <p className="text-pretty text-[15px] leading-relaxed text-zinc-300">
+        {hardcore ? (
+          <>
+            Arrêt au <strong className="text-zinc-50">3e cheval arrivé</strong>.
+          </>
+        ) : (
+          <>
+            Arrêt au <strong className="text-zinc-50">1er cheval arrivé</strong>.
+          </>
+        )}
+      </p>
+      <ol className="flex flex-col gap-2">
+        {rules.map((rule) => (
+          <RuleRow key={rule.rank} rule={rule} />
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export interface PmuSettingsScreenProps {
+  hardcore: boolean;
+  onHardcoreChange: (hardcore: boolean) => void;
+  onBack?: () => void;
+  onConfirm?: () => void;
+  confirmLabel?: string;
+}
+
+export default function PmuSettingsScreen({
+  hardcore,
+  onHardcoreChange,
+  onBack,
+  onConfirm,
+  confirmLabel = 'Lancer la course'
+}: PmuSettingsScreenProps) {
+  return (
+    <section className="flex min-h-dvh flex-col bg-abyss text-zinc-50">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 px-4 pb-8 pt-6">
+        {onBack && (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Retour"
+            className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-zinc-900/80 text-zinc-300 transition-colors hover:text-zinc-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden="true" />
+          </button>
+        )}
+
+        <header className="flex flex-col gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-amber">Le PMU</p>
+          <h1 className="text-balance font-display text-5xl leading-none tracking-wide">Réglages de la course</h1>
+        </header>
+
+        <HardcoreSwitch checked={hardcore} onCheckedChange={onHardcoreChange} />
+        <PmuRulesRecap hardcore={hardcore} />
+
+        {onConfirm && (
+          <button
+            type="button"
+            onClick={onConfirm}
+            className="mt-auto flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-neon-amber font-display text-2xl tracking-wider text-abyss shadow-[0_0_28px_-6px_rgba(245,158,11,0.8)] transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-amber focus-visible:ring-offset-2 focus-visible:ring-offset-abyss active:scale-[0.98]"
+          >
+            {confirmLabel}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
