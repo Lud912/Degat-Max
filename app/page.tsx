@@ -92,7 +92,7 @@ export default function HomePage() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-fuchsia-300">
-              Nouveau · Party Mode
+              Party Mode · Hors les 7 jeux classiques
             </span>
             <span className="mt-1 block break-words text-xl font-black leading-tight text-white">
               Mix, Sentence &amp; Le PMU
@@ -106,7 +106,12 @@ export default function HomePage() {
           </span>
         </Link>
 
-        <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-6 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-bold uppercase tracking-[0.18em] text-zinc-300">Les 7 jeux classiques</h2>
+          <span className="text-xs text-zinc-500">Choisis une partie</span>
+        </div>
+
+        <section className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((game) => (
             <Link
               key={game.id}

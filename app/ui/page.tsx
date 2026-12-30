@@ -25,20 +25,7 @@ import {
   type SentenceChoice
 } from '@/components/party';
 
-type DemoTab = 'players' | 'modes' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
-
-const tabs: { id: DemoTab; label: string }[] = [
-  { id: 'players', label: 'Joueurs' },
-  { id: 'modes', label: 'Modes' },
-  { id: 'pmu', label: 'PMU' },
-  { id: 'card', label: 'Carte' },
-  { id: 'sentence', label: 'Juge' },
-  { id: 'bets', label: 'Paris' },
-  { id: 'race', label: 'Course' },
-  { id: 'results', label: 'Résultats' }
-];
-
-const pmuBettors = ['Léa', 'Maxime', 'Jean-Baptiste', 'Inès'];
+type PartyTab = 'players' | 'modes' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
 
 const demoDeck: PmuDrawnCard[] = [
   { suit: 'heart', rank: '7' },
@@ -87,87 +74,15 @@ const initialTraps: PmuTrap[] = [1, 2, 3, 4, 5].map((level) => ({ level, reveale
 
 const demoRanking: PmuSuit[] = ['heart', 'spade', 'diamond', 'club'];
 
-const demoResultsSoft: PmuPlayerResult[] = [
-  {
-    playerId: 'lea',
-    playerName: 'Léa',
-    target: { kind: 'suit', suit: 'heart' },
-    stake: 3,
-    outcomes: [{ kind: 'give', quantity: { unit: 'sips', count: 6 }, reason: 'Cœur 1er arrivé · 2× la mise' }]
-  },
-  {
-    playerId: 'maxime',
-    playerName: 'Maxime',
-    target: { kind: 'suit', suit: 'heart' },
-    stake: 'cul-sec',
-    outcomes: [{ kind: 'give', quantity: { unit: 'cul-sec', count: 2 }, reason: 'Cœur 1er arrivé · 2× la mise' }]
-  },
-  {
-    playerId: 'jb',
-    playerName: 'Jean-Baptiste',
-    target: { kind: 'color', color: 'red' },
-    stake: 4,
-    outcomes: [{ kind: 'give', quantity: { unit: 'sips', count: 4 }, reason: 'Couleur gagnante (Rouge) · 1× la mise' }]
-  },
-  {
-    playerId: 'ines',
-    playerName: 'Inès',
-    target: { kind: 'suit', suit: 'club' },
-    stake: 2,
-    outcomes: []
-  }
-];
-
-const demoResultsHardcore: PmuPlayerResult[] = [
-  ...demoResultsSoft.slice(0, 3),
-  {
-    playerId: 'ines',
-    playerName: 'Inès',
-    target: { kind: 'suit', suit: 'club' },
-    stake: 'cul-sec',
-    outcomes: [{ kind: 'drink', quantity: { unit: 'cul-sec', count: 2 }, reason: 'Trèfle 4e · 2× la mise' }]
-  },
-  {
-    playerId: 'tom',
-    playerName: 'Tom',
-    target: { kind: 'suit', suit: 'diamond' },
-    stake: 5,
-    outcomes: [{ kind: 'drink', quantity: { unit: 'sips', count: 5 }, reason: 'Carreau 3e · 1× la mise' }]
-  }
-];
-
 const demoCards: { badge: string; accent: NeonAccent; label: string; text: string }[] = [
-  {
-    badge: 'Classique',
-    accent: 'violet',
-    label: 'Défi',
-    text: 'Léa, imite Maxime en train de commander au bar pendant 20 secondes. Si personne ne rit, Maxime boit 2 gorgées.'
-  },
-  {
-    badge: 'Mix',
-    accent: 'cyan',
-    label: 'Tout le monde',
-    text: 'Le dernier à toucher son nez distribue 3 gorgées. Jean-Baptiste-Alexandre arbitre.'
-  },
-  {
-    badge: 'Phrase à trous',
-    accent: 'amber',
-    label: 'Complète la phrase',
-    text: 'Maxime, la pire chose à dire lors d’un premier rendez-vous, c’est « ____ ».'
-  }
-];
-
-const demoChoices: readonly [SentenceChoice, SentenceChoice] = [
-  { id: 'lea', label: 'Léa', description: 'A envoyé un vocal de 4 minutes au groupe.' },
-  { id: 'maxime', label: 'Maxime', description: 'A oublié l’anniversaire de sa sœur.' }
+  { badge: 'Classique', accent: 'violet', label: 'Défi', text: 'Imite quelqu’un du groupe pendant 20 secondes.' },
+  { badge: 'Mix', accent: 'cyan', label: 'Tout le monde', text: 'Le dernier à toucher son nez distribue 3 gorgées.' },
+  { badge: 'Phrase à trous', accent: 'amber', label: 'Complète la phrase', text: 'La pire chose à dire lors d’un premier rendez-vous, c’est « ____ ».' }
 ];
 
 export default function UiShowcasePage() {
-  const [tab, setTab] = useState<DemoTab>('players');
-  const [players, setPlayers] = useState<PartyPlayer[]>([
-    { id: '1', name: 'Léa' },
-    { id: '2', name: 'Maxime' }
-  ]);
+  const [tab, setTab] = useState<PartyTab>('players');
+  const [players, setPlayers] = useState<PartyPlayer[]>([]);
   const [draft, setDraft] = useState('');
   const [mode, setMode] = useState<PartyModeId | null>('mix');
   const [hardcore, setHardcore] = useState(false);
@@ -179,7 +94,7 @@ export default function UiShowcasePage() {
   const [betTarget, setBetTarget] = useState<PmuBetTarget | null>(null);
   const [betStake, setBetStake] = useState<PmuStake | null>(null);
   const bettorIndex = placedBets.length;
-  const currentBettor = pmuBettors[bettorIndex] ?? null;
+  const currentBettor = players[bettorIndex]?.name ?? null;
 
   const validateBet = () => {
     if (!currentBettor || !betTarget || betStake === null) return;
@@ -238,27 +153,25 @@ export default function UiShowcasePage() {
 
   return (
     <div className="min-h-dvh bg-abyss">
-      <nav
-        aria-label="Écrans de démonstration"
-        className="sticky top-0 z-40 border-b border-white/10 bg-abyss/90 backdrop-blur-xl"
-      >
-        <div className="mx-auto flex max-w-[430px] gap-1 overflow-x-auto p-2 [scrollbar-width:none]">
-          {tabs.map((item) => (
+      {tab !== 'players' && (
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/90 px-4 py-2 backdrop-blur-xl">
+          <div className="mx-auto flex max-w-[430px] items-center justify-between gap-3">
             <button
-              key={item.id}
               type="button"
-              onClick={() => setTab(item.id)}
-              aria-current={tab === item.id ? 'page' : undefined}
-              className={clsx(
-                'min-h-[44px] shrink-0 rounded-xl px-3 text-[13px] font-semibold transition-colors',
-                tab === item.id ? 'bg-zinc-800 text-zinc-50' : 'text-zinc-500 hover:text-zinc-300'
-              )}
+              onClick={() => setTab('players')}
+              className="min-h-[44px] rounded-xl border border-white/10 px-3 text-sm font-semibold text-zinc-300"
             >
-              {item.label}
+              Retour
             </button>
-          ))}
-        </div>
-      </nav>
+            <a
+              href="/"
+              className="min-h-[44px] rounded-xl border border-white/10 px-3 text-sm font-semibold leading-[44px] text-zinc-300"
+            >
+              Quitter
+            </a>
+          </div>
+        </header>
+      )}
 
       {tab === 'players' && (
         <PlayersScreen
@@ -281,7 +194,11 @@ export default function UiShowcasePage() {
           <button
             type="button"
             disabled={!mode}
-            onClick={() => mode === 'pmu' && setTab('pmu')}
+            onClick={() => {
+              if (mode === 'pmu') setTab('pmu');
+              else if (mode === 'sentence') setTab('sentence');
+              else setTab('card');
+            }}
             className="flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-neon-violet font-display text-2xl tracking-wider text-abyss transition-transform active:scale-[0.98] disabled:opacity-40"
           >
             Continuer
@@ -294,7 +211,7 @@ export default function UiShowcasePage() {
           hardcore={hardcore}
           onHardcoreChange={setHardcore}
           onBack={() => setTab('modes')}
-          onConfirm={() => undefined}
+          onConfirm={() => setTab('bets')}
         />
       )}
 
@@ -314,9 +231,12 @@ export default function UiShowcasePage() {
 
       {tab === 'sentence' && (
         <SentenceJudgeView
-          judgeName="Jean-Baptiste"
+          judgeName={players[cardIndex % players.length]?.name ?? 'Joueur'}
           prompt="Qui mérite le plus de boire ce soir ?"
-          choices={demoChoices}
+          choices={[
+            { id: players[0]?.id ?? 'player-1', label: players[0]?.name ?? 'Joueur 1' },
+            { id: players[1]?.id ?? 'player-2', label: players[1]?.name ?? 'Joueur 2' }
+          ] as readonly [SentenceChoice, SentenceChoice]}
           selectedId={verdict}
           onSelect={setVerdict}
           onValidate={() => setVerdict(null)}
@@ -327,14 +247,14 @@ export default function UiShowcasePage() {
       {tab === 'bets' && (
         <PmuBettingView
           currentPlayerName={currentBettor}
-          progress={{ current: bettorIndex + 1, total: pmuBettors.length }}
+          progress={{ current: bettorIndex + 1, total: players.length }}
           target={betTarget}
           onTargetChange={setBetTarget}
           stake={betStake}
           onStakeChange={setBetStake}
           onValidateBet={validateBet}
           placedBets={placedBets}
-          canStartRace={placedBets.length === pmuBettors.length}
+          canStartRace={players.length >= 2 && placedBets.length === players.length}
           onStartRace={() => {
             resetRace();
             setTab('race');
@@ -363,7 +283,13 @@ export default function UiShowcasePage() {
         <PmuResultsView
           hardcore={hardcore}
           ranking={demoRanking}
-          results={hardcore ? demoResultsHardcore : demoResultsSoft}
+          results={placedBets.map((bet) => ({
+            playerId: bet.playerId,
+            playerName: bet.playerName,
+            target: bet.target,
+            stake: bet.stake,
+            outcomes: []
+          }))}
           onReplay={() => {
             setPlacedBets([]);
             resetRace();
