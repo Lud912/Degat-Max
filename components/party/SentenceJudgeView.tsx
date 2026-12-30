@@ -86,8 +86,8 @@ export default function SentenceJudgeView({
   validateLabel = 'Rendre la sentence'
 }: SentenceJudgeViewProps) {
   return (
-    <section className="flex min-h-dvh flex-col bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 px-4 pb-6 pt-4">
+    <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <header className="flex items-center justify-between gap-3">
           <span className="flex items-center gap-1.5 rounded-full border border-neon-pink/60 bg-neon-pink/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-neon-pink">
             <Gavel className="h-3.5 w-3.5" aria-hidden="true" />

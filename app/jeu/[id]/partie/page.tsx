@@ -1,4 +1,3 @@
-import Layout from '@/components/Layout';
 import GameSession from '@/components/GameSession';
 import type { GameId } from '@/lib/types';
 
@@ -7,9 +6,5 @@ interface PageProps {
 }
 
 export default function PartiePage({ params }: PageProps) {
-  return (
-    <Layout>
-      <GameSession gameId={params.id as GameId} />
-    </Layout>
-  );
+  return <GameSession gameId={params.id as GameId} />;
 }

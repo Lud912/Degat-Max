@@ -38,7 +38,7 @@ export default function GameCardView({
   const previousDisabled = !onPrevious || !canGoPrevious;
 
   return (
-    <section className="flex min-h-dvh flex-col bg-abyss text-zinc-50">
+    <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
       <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col">
         <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
           <div className="flex min-w-0 items-center gap-2">
@@ -68,13 +68,12 @@ export default function GameCardView({
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center px-4 py-6">
+        <main className="flex flex-1 flex-col justify-center overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <article
             aria-live="polite"
             className={clsx(
-              'flex min-h-[320px] flex-col gap-6 rounded-3xl border bg-zinc-900/80 p-6 backdrop-blur-md',
-              styles.border,
-              styles.glow
+              'flex min-h-[240px] flex-col gap-4 rounded-2xl border bg-zinc-900/80 p-5',
+              styles.border
             )}
           >
             {cardLabel && (

@@ -6,10 +6,7 @@ import { games } from '@/data/games';
 import type { GameId, Player } from '@/lib/types';
 import { PlayersScreen, type PartyPlayer } from '@/components/party';
 
-const defaultPlayers: Player[] = [
-  { id: 'p1', name: 'Alex', avatar: '😎' },
-  { id: 'p2', name: 'Lina', avatar: '💃' }
-];
+const defaultPlayers: Player[] = [];
 
 const avatarOptions = ['😎', '😍', '🤪', '😈', '🥳', '👽', '🧠', '🦋'];
 
@@ -30,7 +27,10 @@ export default function GameSetup({ gameId }: Props) {
     const saved = window.localStorage.getItem(`degat-max-config-${gameId}`);
     if (saved) {
       const parsed = JSON.parse(saved);
-      setPlayers(parsed.players ?? defaultPlayers);
+      const storedPlayers = Array.isArray(parsed.players)
+        ? parsed.players.filter((player: Player) => typeof player.name === 'string' && player.name.trim().length > 0)
+        : [];
+      setPlayers(storedPlayers);
       setSelectedLevel(parsed.selectedLevel ?? 1);
       setAllowHot(parsed.allowHot ?? false);
       setAllowAlcohol(parsed.allowAlcohol ?? false);

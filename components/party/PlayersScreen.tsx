@@ -32,8 +32,8 @@ export default function PlayersScreen({
   subtitle = 'Ajoute au moins 2 joueurs pour lancer la partie.'
 }: PlayersScreenProps) {
   return (
-    <section className="flex min-h-dvh flex-col bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 px-4 pb-32 pt-8">
+    <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 overflow-y-auto px-4 pb-32 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <header className="flex flex-col gap-2">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan">Joueurs</p>
           <h1 className="text-balance font-display text-5xl leading-none tracking-wide">{title}</h1>

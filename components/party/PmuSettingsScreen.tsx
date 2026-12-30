@@ -159,8 +159,8 @@ export default function PmuSettingsScreen({
   confirmLabel = 'Lancer la course'
 }: PmuSettingsScreenProps) {
   return (
-    <section className="flex min-h-dvh flex-col bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 px-4 pb-8 pt-6">
+    <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {onBack && (
           <button
             type="button"

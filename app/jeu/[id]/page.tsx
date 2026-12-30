@@ -1,5 +1,4 @@
 import { notFound } from 'next/navigation';
-import Layout from '@/components/Layout';
 import GameSetup from '@/components/GameSetup';
 import type { GameId } from '@/lib/types';
 
@@ -23,9 +22,5 @@ export default function JeuConfigPage({ params }: PageProps) {
     notFound();
   }
 
-  return (
-    <Layout>
-      <GameSetup gameId={params.id as GameId} />
-    </Layout>
-  );
+  return <GameSetup gameId={params.id as GameId} />;
 }

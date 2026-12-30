@@ -52,7 +52,7 @@ function createPmuDeck(): PmuDrawnCard[] {
   return deck;
 }
 
-const demoTrapSuits: PmuSuit[] = ['club', 'heart', 'diamond', 'spade', 'club'];
+const trapSuits: PmuSuit[] = ['club', 'heart', 'diamond', 'spade', 'club'];
 
 const initialHorses: PmuHorse[] = [
   { suit: 'spade', position: 0 },
@@ -63,13 +63,13 @@ const initialHorses: PmuHorse[] = [
 
 const initialTraps: PmuTrap[] = [1, 2, 3, 4, 5].map((level) => ({ level, revealedSuit: null }));
 
-const demoCards: { badge: string; accent: NeonAccent; label: string; text: string }[] = [
+const cards: { badge: string; accent: NeonAccent; label: string; text: string }[] = [
   { badge: 'Classique', accent: 'violet', label: 'Défi', text: 'Imite quelqu’un du groupe pendant 20 secondes.' },
   { badge: 'Mix', accent: 'cyan', label: 'Tout le monde', text: 'Le dernier à toucher son nez distribue 3 gorgées.' },
   { badge: 'Phrase à trous', accent: 'amber', label: 'Complète la phrase', text: 'La pire chose à dire lors d’un premier rendez-vous, c’est « ____ ».' }
 ];
 
-export default function UiShowcasePage() {
+export default function PartyModePage() {
   const [tab, setTab] = useState<PartyTab>('players');
   const [players, setPlayers] = useState<PartyPlayer[]>([]);
   const [draft, setDraft] = useState('');
@@ -77,7 +77,7 @@ export default function UiShowcasePage() {
   const [hardcore, setHardcore] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
-  const card = demoCards[cardIndex];
+  const card = cards[cardIndex];
 
   const [placedBets, setPlacedBets] = useState<PmuPlacedBet[]>([]);
   const [betTarget, setBetTarget] = useState<PmuBetTarget | null>(null);
@@ -123,7 +123,7 @@ export default function UiShowcasePage() {
     let nextTraps = traps;
     const pending = traps.find((trap) => !trap.revealedSuit);
     if (pending && next.every((horse) => horse.position >= pending.level)) {
-      const trapSuit = demoTrapSuits[pending.level - 1];
+      const trapSuit = trapSuits[pending.level - 1];
       nextTraps = traps.map((trap) => (trap.level === pending.level ? { ...trap, revealedSuit: trapSuit } : trap));
       next = next.map((horse) =>
         horse.suit === trapSuit && !horse.arrivalRank ? { ...horse, position: Math.max(0, horse.position - 1) } : horse
@@ -222,11 +222,11 @@ export default function UiShowcasePage() {
           accent={card.accent}
           cardLabel={card.label}
           text={card.text}
-          progress={{ current: cardIndex + 1, total: demoCards.length }}
+          progress={{ current: cardIndex + 1, total: cards.length }}
           onQuit={() => setTab('modes')}
           onPrevious={() => setCardIndex((i) => Math.max(0, i - 1))}
           canGoPrevious={cardIndex > 0}
-          onNext={() => setCardIndex((i) => (i + 1) % demoCards.length)}
+          onNext={() => setCardIndex((i) => (i + 1) % cards.length)}
         />
       )}
 
