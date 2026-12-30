@@ -1,5 +1,13 @@
 import Link from 'next/link';
 
+const pmuGame = {
+  id: 'pmu',
+  title: 'Le PMU',
+  subtitle: 'Paris, course et gorgées',
+  badge: 'En tête',
+  accent: 'border-amber-500/50 hover:border-amber-400',
+};
+
 const games = [
   {
     id: 'verite_ou_bois',
@@ -69,13 +77,13 @@ export default function HomePage() {
           <nav className="flex items-center gap-2 shrink-0 text-xs sm:text-sm">
             <Link
               href="/parametres"
-              className="rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-zinc-200 hover:border-zinc-700"
+              className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2 text-zinc-50 hover:border-zinc-500"
             >
               Paramètres
             </Link>
             <Link
               href="/a-propos"
-              className="rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-zinc-200 hover:border-zinc-700"
+              className="rounded-xl border border-zinc-700 bg-zinc-800 px-3 py-2 text-zinc-50 hover:border-zinc-500"
             >
               Infos
             </Link>
@@ -112,6 +120,25 @@ export default function HomePage() {
         </div>
 
         <section className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <Link
+            href="/ui?mode=pmu"
+            className={`group flex flex-col justify-between rounded-2xl border bg-zinc-950/90 p-4 transition active:scale-[0.99] ${pmuGame.accent}`}
+          >
+            <div>
+              <span className="inline-block rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-[11px] font-medium text-amber-300">
+                {pmuGame.badge}
+              </span>
+              <h2 className="mt-3 text-lg font-bold text-white group-hover:text-amber-300 transition-colors">
+                {pmuGame.title}
+              </h2>
+              <p className="mt-1 text-sm text-zinc-400">{pmuGame.subtitle}</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between text-xs font-semibold text-zinc-300">
+              <span>Ouvrir le PMU</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </Link>
+
           {games.map((game) => (
             <Link
               key={game.id}

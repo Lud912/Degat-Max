@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { games } from '@/data/games';
 import type { GameId, Player } from '@/lib/types';
 import { PlayersScreen, type PartyPlayer } from '@/components/party';
+import { getQuestionsForGame } from '@/lib/questionUtils';
 
 const defaultPlayers: Player[] = [];
 
@@ -22,6 +23,13 @@ export default function GameSetup({ gameId }: Props) {
   const [allowAlcohol, setAllowAlcohol] = useState(false);
   const [allowCouple, setAllowCouple] = useState(true);
   const [categoryFilter, setCategoryFilter] = useState<string[]>([]);
+  const [enableSexyForges, setEnableSexyForges] = useState(true);
+  const [enableHardSexForges, setEnableHardSexForges] = useState(false);
+  const [coupleSecurityMode, setCoupleSecurityMode] = useState(false);
+  const [enableCommandement, setEnableCommandement] = useState(false);
+  const [commandementPenalty, setCommandementPenalty] = useState(3);
+  const [minSips, setMinSips] = useState(1);
+  const [maxSips, setMaxSips] = useState(5);
 
   useEffect(() => {
     const saved = window.localStorage.getItem(`degat-max-config-${gameId}`);
@@ -36,6 +44,13 @@ export default function GameSetup({ gameId }: Props) {
       setAllowAlcohol(parsed.allowAlcohol ?? false);
       setAllowCouple(parsed.allowCouple ?? true);
       setCategoryFilter(parsed.categoryFilter ?? []);
+      setEnableSexyForges(parsed.enableSexyForges ?? true);
+      setEnableHardSexForges(parsed.enableHardSexForges ?? false);
+      setCoupleSecurityMode(parsed.coupleSecurityMode ?? false);
+      setEnableCommandement(parsed.enableCommandement ?? false);
+      setCommandementPenalty(parsed.commandementPenalty ?? 3);
+      setMinSips(parsed.minSips ?? 1);
+      setMaxSips(parsed.maxSips ?? 5);
     }
   }, [gameId]);
 
@@ -52,13 +67,47 @@ export default function GameSetup({ gameId }: Props) {
       allowHot,
       allowAlcohol,
       allowCouple,
-      categoryFilter
+      categoryFilter,
+      enableSexyForges,
+      enableHardSexForges,
+      coupleSecurityMode,
+      enableCommandement,
+      commandementPenalty,
+      minSips,
+      maxSips
     };
     window.localStorage.setItem(`degat-max-config-${gameId}`, JSON.stringify(config));
   };
 
   const handleStart = () => {
-    saveConfig();
+    const filteredCards = getQuestionsForGame(gameId, {
+      allowHot,
+      allowAlcohol,
+      allowCouple,
+      levels: [selectedLevel],
+      selectedTags: categoryFilter
+    });
+
+    if (filteredCards.length === 0) {
+      const fallbackConfig = {
+        players,
+        selectedLevel: 1,
+        allowHot: true,
+        allowAlcohol: true,
+        allowCouple: true,
+        categoryFilter: [],
+        enableSexyForges,
+        enableHardSexForges,
+        coupleSecurityMode,
+        enableCommandement,
+        commandementPenalty,
+        minSips,
+        maxSips
+      };
+      window.localStorage.setItem(`degat-max-config-${gameId}`, JSON.stringify(fallbackConfig));
+    } else {
+      saveConfig();
+    }
     router.push(`/jeu/${gameId}/partie`);
   };
 
@@ -81,6 +130,13 @@ export default function GameSetup({ gameId }: Props) {
   };
 
   const partyPlayers: PartyPlayer[] = players.map(({ id, name }) => ({ id, name }));
+  const availableCards = getQuestionsForGame(gameId, {
+    allowHot,
+    allowAlcohol,
+    allowCouple,
+    levels: [selectedLevel],
+    selectedTags: categoryFilter
+  }).length;
 
   return (
     <PlayersScreen
@@ -111,6 +167,11 @@ export default function GameSetup({ gameId }: Props) {
               ))}
             </div>
           </div>
+          <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">Cartes disponibles</span>
+            <span className="font-display text-2xl text-neon-cyan">{availableCards}</span>
+            {availableCards === 0 && <span className="ml-2 text-[11px] text-neon-pink">Repli contrôlé au lancement</span>}
+          </div>
           <div className="grid grid-cols-3 gap-2">
             {([
               ['Hot', allowHot, setAllowHot],
@@ -129,6 +190,46 @@ export default function GameSetup({ gameId }: Props) {
               </button>
             ))}
           </div>
+          <div className="grid grid-cols-2 gap-2">
+            {([
+              ['Gages sexy', enableSexyForges, setEnableSexyForges],
+              ['Gages hard sex', enableHardSexForges, setEnableHardSexForges],
+              ['Sécurité couple', coupleSecurityMode, setCoupleSecurityMode],
+              ['Commandement', enableCommandement, setEnableCommandement]
+            ] as const).map(([label, value, setter]) => (
+              <button
+                key={label}
+                type="button"
+                role="switch"
+                aria-checked={value}
+                onClick={() => setter(!value)}
+                className={`min-h-[44px] rounded-xl border px-2 text-xs font-semibold ${value ? 'border-neon-pink/60 bg-neon-pink/15 text-neon-pink' : 'border-white/10 text-zinc-500'}`}
+              >
+                {label} {value ? 'ON' : 'OFF'}
+              </button>
+            ))}
+          </div>
+          {enableCommandement && (
+            <label className="flex items-center justify-between gap-3 rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-300">
+              Pénalité
+              <input type="range" min={1} max={10} value={commandementPenalty} onChange={(event) => setCommandementPenalty(Number(event.target.value))} className="w-28 accent-neon-pink" />
+              <span className="w-8 text-right font-bold text-neon-pink">{commandementPenalty}</span>
+            </label>
+          )}
+          {allowAlcohol && (
+            <div className="grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-400">
+                Min gorgées
+                <input type="range" min={0} max={10} value={minSips} onChange={(event) => setMinSips(Math.min(Number(event.target.value), maxSips))} className="accent-neon-cyan" />
+                <span className="font-display text-lg text-zinc-100">{minSips}</span>
+              </label>
+              <label className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-xs text-zinc-400">
+                Max gorgées
+                <input type="range" min={0} max={10} value={maxSips} onChange={(event) => setMaxSips(Math.max(Number(event.target.value), minSips))} className="accent-neon-cyan" />
+                <span className="font-display text-lg text-zinc-100">{maxSips}</span>
+              </label>
+            </div>
+          )}
         </div>
       }
     />

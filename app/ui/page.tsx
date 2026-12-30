@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import {
   GameCardView,
@@ -70,6 +70,13 @@ export default function PartyModePage() {
   const [players, setPlayers] = useState<PartyPlayer[]>([]);
   const [draft, setDraft] = useState('');
   const [mode, setMode] = useState<PartyModeId | null>('mix');
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('mode') === 'pmu') {
+      setMode('pmu');
+      setTab('modes');
+    }
+  }, []);
   const [hardcore, setHardcore] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
@@ -187,7 +194,6 @@ export default function PartyModePage() {
           <ModeSelector selectedId={mode} onSelect={setMode} />
           <button
             type="button"
-            disabled={!mode}
             onClick={() => {
               if (mode === 'pmu') setTab('pmu');
               else if (mode === 'sentence') setTab('sentence');

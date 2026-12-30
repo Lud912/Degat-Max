@@ -18,6 +18,13 @@ interface GameConfig {
   allowAlcohol: boolean;
   allowCouple: boolean;
   categoryFilter: string[];
+  enableSexyForges?: boolean;
+  enableHardSexForges?: boolean;
+  coupleSecurityMode?: boolean;
+  enableCommandement?: boolean;
+  commandementPenalty?: number;
+  minSips?: number;
+  maxSips?: number;
 }
 
 export default function GameSession({ gameId }: Props) {
@@ -40,12 +47,20 @@ export default function GameSession({ gameId }: Props) {
 
   const questions = useMemo(() => {
     if (!config) return [];
-    return getQuestionsForGame(gameId, {
+    const filtered = getQuestionsForGame(gameId, {
       allowHot: config.allowHot,
       allowAlcohol: config.allowAlcohol,
       allowCouple: config.allowCouple,
       levels: [config.selectedLevel],
       selectedTags: config.categoryFilter
+    });
+    if (filtered.length > 0) return filtered;
+    return getQuestionsForGame(gameId, {
+      allowHot: true,
+      allowAlcohol: true,
+      allowCouple: true,
+      levels: [1, 2, 3],
+      selectedTags: []
     });
   }, [config, gameId]);
 
@@ -118,6 +133,7 @@ export default function GameSession({ gameId }: Props) {
         allowHot: true,
         allowAlcohol: true,
         allowCouple: true,
+        selectedLevel: 1,
         categoryFilter: []
       };
       setConfig(resetConfig);
@@ -192,7 +208,7 @@ export default function GameSession({ gameId }: Props) {
       accent="violet"
       cardLabel={currentQuestion.type}
       text={renderedText}
-      footnote={`Niveau ${config.selectedLevel} · Hot ${config.allowHot ? 'ON' : 'OFF'} · Alcool ${config.allowAlcohol ? 'ON' : 'OFF'} · Couple ${config.allowCouple ? 'ON' : 'OFF'} · ${currentQuestion.mode.join(', ') || 'classique'}`}
+      footnote={`Niveau ${config.selectedLevel} · Hot ${config.allowHot ? 'ON' : 'OFF'} · Alcool ${config.allowAlcohol ? 'ON' : 'OFF'} · Couple ${config.allowCouple ? 'ON' : 'OFF'} · Gorgées ${config.minSips ?? 1}-${config.maxSips ?? 5} · Commandement ${config.enableCommandement ? `${config.commandementPenalty ?? 3}` : 'OFF'} · ${currentQuestion.mode.join(', ') || 'classique'}`}
       progress={{ current: round, total: Math.max(questions.length - usedIds.length, round) }}
       onQuit={() => router.push(`/jeu/${gameId}`)}
       onPrevious={round > 1 ? () => setRound((value) => Math.max(1, value - 1)) : undefined}
