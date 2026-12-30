@@ -1,39 +1,111 @@
-import Layout from '@/components/Layout';
-import GameCard from '@/components/GameCard';
+import Link from 'next/link';
 
 const games = [
-  { id: 'verite_ou_bois', title: 'Vérité ou Bois', subtitle: 'Réponses ou gorgées', emoji: '🍺' },
-  { id: 'action_ou_verite', title: 'Action ou Vérité', subtitle: 'Choisis entre défi ou vérité', emoji: '🎯' },
-  { id: 'je_nai_jamais', title: "Je n'ai jamais", subtitle: 'Qui l’a déjà fait ?', emoji: '✋' },
-  { id: 'qui_dans_le_groupe', title: 'Qui dans le groupe ?', subtitle: 'Désigne quelqu’un du groupe', emoji: '👥' },
-  { id: 'pour_combien', title: 'Pour combien ?', subtitle: 'Révèle ton prix', emoji: '💰' },
-  { id: 'connais_ton_partenaire', title: 'Connais-tu ton/ta partenaire ?', subtitle: 'Testez votre complicité', emoji: '❤️' },
-  { id: 'tu_preferes', title: 'Tu préfères', subtitle: 'Dilemmes à choix serrés', emoji: '🤔' }
+  {
+    id: 'verite_ou_bois',
+    title: 'Vérité ou Bois',
+    subtitle: 'Réponses ou gorgées',
+    badge: 'Classique',
+    accent: 'border-fuchsia-500/40 hover:border-fuchsia-400',
+  },
+  {
+    id: 'action_ou_verite',
+    title: 'Action ou Vérité',
+    subtitle: 'Choisis entre défi ou vérité',
+    badge: 'Ambiance',
+    accent: 'border-cyan-500/40 hover:border-cyan-400',
+  },
+  {
+    id: 'je_nai_jamais',
+    title: "Je n'ai jamais",
+    subtitle: 'Qui l’a déjà fait ?',
+    badge: 'Confessions',
+    accent: 'border-violet-500/40 hover:border-violet-400',
+  },
+  {
+    id: 'qui_dans_le_groupe',
+    title: 'Qui dans le groupe ?',
+    subtitle: 'Désigne quelqu’un du groupe',
+    badge: 'Votes',
+    accent: 'border-amber-500/40 hover:border-amber-400',
+  },
+  {
+    id: 'pour_combien',
+    title: 'Pour combien ?',
+    subtitle: 'Révèle ton prix',
+    badge: 'Défis',
+    accent: 'border-emerald-500/40 hover:border-emerald-400',
+  },
+  {
+    id: 'connais_ton_partenaire',
+    title: 'Connais-tu ton/ta partenaire ?',
+    subtitle: 'Testez votre complicité',
+    badge: 'Duo',
+    accent: 'border-rose-500/40 hover:border-rose-400',
+  },
+  {
+    id: 'tu_preferes',
+    title: 'Tu préfères',
+    subtitle: 'Dilemmes à choix serrés',
+    badge: 'Débat',
+    accent: 'border-indigo-500/40 hover:border-indigo-400',
+  },
 ];
 
 export default function HomePage() {
   return (
-    <Layout>
-      <section className="mb-8 rounded-[2rem] border border-white/10 bg-white/5 p-8 shadow-2xl shadow-black/20 backdrop-blur-xl">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="text-sm uppercase tracking-[0.32em] text-sun">Bienvenue</p>
-            <h1 className="mt-3 text-5xl font-display text-white">Dégât Max</h1>
-            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-300">
-              Une PWA mobile-first pour animer vos soirées entre amis et couples. Choisissez un jeu,
-              configurez le groupe et laissez le fun commencer.
+    <main className="min-h-dvh bg-[#09090b] text-zinc-100 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+        <header className="flex items-center justify-between gap-3 py-4 border-b border-zinc-800/80">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.28em] text-fuchsia-400">
+              Party Mode
             </p>
+            <h1 className="truncate text-2xl sm:text-3xl font-black tracking-tight text-white">
+              Dégât Max
+            </h1>
           </div>
-        </div>
-      </section>
 
-      <section>
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+          <nav className="flex items-center gap-2 shrink-0 text-xs sm:text-sm">
+            <Link
+              href="/parametres"
+              className="rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-zinc-200 hover:border-zinc-700"
+            >
+              Paramètres
+            </Link>
+            <Link
+              href="/a-propos"
+              className="rounded-xl border border-zinc-800 bg-zinc-900/90 px-3 py-2 text-zinc-200 hover:border-zinc-700"
+            >
+              Infos
+            </Link>
+          </nav>
+        </header>
+
+        <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((game) => (
-            <GameCard key={game.id} id={game.id} title={game.title} subtitle={game.subtitle} emoji={game.emoji} />
+            <Link
+              key={game.id}
+              href={`/jeu/${game.id}`}
+              className={`group flex flex-col justify-between rounded-2xl border bg-zinc-950/90 p-4 transition active:scale-[0.99] ${game.accent}`}
+            >
+              <div>
+                <span className="inline-block rounded-full border border-zinc-800 bg-zinc-900 px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+                  {game.badge}
+                </span>
+                <h2 className="mt-3 text-lg font-bold text-white group-hover:text-fuchsia-300 transition-colors">
+                  {game.title}
+                </h2>
+                <p className="mt-1 text-sm text-zinc-400">{game.subtitle}</p>
+              </div>
+              <div className="mt-4 flex items-center justify-between text-xs font-semibold text-zinc-300">
+                <span>Lancer</span>
+                <span aria-hidden="true">→</span>
+              </div>
+            </Link>
           ))}
-        </div>
-      </section>
-    </Layout>
+        </section>
+      </div>
+    </main>
   );
 }
