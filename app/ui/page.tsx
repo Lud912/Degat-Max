@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import clsx from 'clsx';
 import {
   GameCardView,
@@ -25,6 +25,8 @@ import {
   suitMeta,
   type SentenceChoice
 } from '@/components/party';
+import { getMixedQuestions } from '@/lib/questionUtils';
+import { resolvePlayerPlaceholders } from '@/lib/playerPlaceholders';
 
 type PartyTab = 'players' | 'modes' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
 
@@ -63,12 +65,6 @@ const initialHorses: PmuHorse[] = [
 
 const initialTraps: PmuTrap[] = [1, 2, 3, 4, 5].map((level) => ({ level, revealedSuit: null }));
 
-const cards: { badge: string; accent: NeonAccent; label: string; text: string }[] = [
-  { badge: 'Classique', accent: 'violet', label: 'Défi', text: 'Imite quelqu’un du groupe pendant 20 secondes.' },
-  { badge: 'Mix', accent: 'cyan', label: 'Tout le monde', text: 'Le dernier à toucher son nez distribue 3 gorgées.' },
-  { badge: 'Phrase à trous', accent: 'amber', label: 'Complète la phrase', text: 'La pire chose à dire lors d’un premier rendez-vous, c’est « ____ ».' }
-];
-
 export default function PartyModePage() {
   const [tab, setTab] = useState<PartyTab>('players');
   const [players, setPlayers] = useState<PartyPlayer[]>([]);
@@ -77,7 +73,24 @@ export default function PartyModePage() {
   const [hardcore, setHardcore] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
-  const card = cards[cardIndex];
+  const mixedDeck = useMemo(
+    () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: [1, 2, 3] }),
+    []
+  );
+  const card = mixedDeck.length > 0
+    ? {
+        badge: mode === 'mix' ? 'Mix' : mode === 'sentence' ? 'Sentence' : 'Classique',
+        accent: (mode === 'mix' ? 'cyan' : mode === 'sentence' ? 'pink' : 'violet') as NeonAccent,
+        label: mixedDeck[cardIndex % mixedDeck.length].type,
+        text: resolvePlayerPlaceholders(
+          mixedDeck[cardIndex % mixedDeck.length].texte,
+          players.map((player) => ({ id: player.id, name: player.name })),
+          [],
+          `${mixedDeck[cardIndex % mixedDeck.length].id}:${cardIndex}`,
+          players[cardIndex % Math.max(players.length, 1)]?.id,
+        )
+      }
+    : { badge: 'Mix', accent: 'cyan' as NeonAccent, label: 'Fin du deck', text: 'Aucune carte disponible.' };
 
   const [placedBets, setPlacedBets] = useState<PmuPlacedBet[]>([]);
   const [betTarget, setBetTarget] = useState<PmuBetTarget | null>(null);
@@ -202,11 +215,11 @@ export default function PartyModePage() {
           accent={card.accent}
           cardLabel={card.label}
           text={card.text}
-          progress={{ current: cardIndex + 1, total: cards.length }}
+          progress={{ current: cardIndex + 1, total: mixedDeck.length }}
           onQuit={() => setTab('modes')}
           onPrevious={() => setCardIndex((i) => Math.max(0, i - 1))}
           canGoPrevious={cardIndex > 0}
-          onNext={() => setCardIndex((i) => (i + 1) % cards.length)}
+          onNext={() => setCardIndex((i) => (i + 1) % Math.max(mixedDeck.length, 1))}
         />
       )}
 

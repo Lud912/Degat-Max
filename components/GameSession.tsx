@@ -192,7 +192,7 @@ export default function GameSession({ gameId }: Props) {
       accent="violet"
       cardLabel={currentQuestion.type}
       text={renderedText}
-      footnote={`${currentQuestion.mode.join(', ') || 'classique'} · Niveau ${currentQuestion.niveau}`}
+      footnote={`Niveau ${config.selectedLevel} · Hot ${config.allowHot ? 'ON' : 'OFF'} · Alcool ${config.allowAlcohol ? 'ON' : 'OFF'} · Couple ${config.allowCouple ? 'ON' : 'OFF'} · ${currentQuestion.mode.join(', ') || 'classique'}`}
       progress={{ current: round, total: Math.max(questions.length - usedIds.length, round) }}
       onQuit={() => router.push(`/jeu/${gameId}`)}
       onPrevious={round > 1 ? () => setRound((value) => Math.max(1, value - 1)) : undefined}

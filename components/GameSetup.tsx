@@ -94,6 +94,43 @@ export default function GameSetup({ gameId }: Props) {
       title={game.title}
       subtitle={game.description}
       onBack={() => router.push('/')}
+      settingsContent={
+        <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-3">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Intensité</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([1, 2, 3] as const).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => setSelectedLevel(level)}
+                  className={`min-h-[44px] rounded-xl border text-sm font-semibold ${selectedLevel === level ? 'border-neon-violet/60 bg-neon-violet/20 text-neon-violet' : 'border-white/10 text-zinc-400'}`}
+                >
+                  Niveau {level}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {([
+              ['Hot', allowHot, setAllowHot],
+              ['Alcool', allowAlcohol, setAllowAlcohol],
+              ['Couple', allowCouple, setAllowCouple]
+            ] as const).map(([label, value, setter]) => (
+              <button
+                key={label}
+                type="button"
+                role="switch"
+                aria-checked={value}
+                onClick={() => setter(!value)}
+                className={`min-h-[44px] rounded-xl border px-2 text-xs font-semibold ${value ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan' : 'border-white/10 text-zinc-500'}`}
+              >
+                {label} {value ? 'ON' : 'OFF'}
+              </button>
+            ))}
+          </div>
+        </div>
+      }
     />
   );
 }

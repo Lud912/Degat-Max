@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Users } from 'lucide-react';
 import PlayerChip from './PlayerChip';
 import PlayersEntry from './PlayersEntry';
@@ -19,6 +20,7 @@ export interface PlayersScreenProps {
   title?: string;
   subtitle?: string;
   onBack?: () => void;
+  settingsContent?: ReactNode;
 }
 
 export default function PlayersScreen({
@@ -31,7 +33,8 @@ export default function PlayersScreen({
   minPlayers = 2,
   title = 'Qui joue ce soir ?',
   subtitle = 'Ajoute au moins 2 joueurs pour lancer la partie.',
-  onBack
+  onBack,
+  settingsContent
 }: PlayersScreenProps) {
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
@@ -58,6 +61,8 @@ export default function PlayersScreen({
           )}
           <p className="text-pretty text-[15px] leading-relaxed text-zinc-400">{subtitle}</p>
         </header>
+
+        {settingsContent}
 
         <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-zinc-900/80 px-4 py-3 backdrop-blur-md">
           <span className="flex items-center gap-2 text-sm text-zinc-400">

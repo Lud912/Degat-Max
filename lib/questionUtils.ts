@@ -98,6 +98,32 @@ export function getQuestionsForGame(gameId: GameId, options?: {
   });
 }
 
+export function getMixedQuestions(options?: {
+  allowHot?: boolean;
+  allowAlcohol?: boolean;
+  allowCouple?: boolean;
+  levels?: number[];
+  selectedTags?: string[];
+}): QuestionItem[] {
+  const gameIds: GameId[] = [
+    'verite_ou_bois',
+    'action_ou_verite',
+    'je_nai_jamais',
+    'qui_dans_le_groupe',
+    'pour_combien',
+    'connais_ton_partenaire',
+    'tu_preferes'
+  ];
+  const combined = gameIds.flatMap((gameId) => getQuestionsForGame(gameId, options));
+  const seen = new Set<string>();
+  return combined.filter((question) => {
+    const key = normalizeText(question.texte);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function pickRandomQuestion(questions: QuestionItem[], excludeIds: string[] = []): QuestionItem | null {
   const candidates = questions.filter((question) => !excludeIds.includes(question.id));
   if (candidates.length === 0) return null;
