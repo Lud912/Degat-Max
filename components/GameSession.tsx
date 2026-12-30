@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { pickRandomQuestion, getQuestionsForGame } from '@/lib/questionUtils';
 import type { GameId, QuestionItem } from '@/lib/types';
 import { GameCardView } from '@/components/party';
+import { resolvePlayerPlaceholders } from '@/lib/playerPlaceholders';
 
 interface Props {
   gameId: GameId;
@@ -176,7 +177,13 @@ export default function GameSession({ gameId }: Props) {
 
   const targetedPlayer = config.players[(round - 1) % config.players.length];
   const renderedText = typeof currentQuestion.texte === 'string'
-    ? currentQuestion.texte.replace(/\{player\}|\{name\}|\{joueur\}/gi, targetedPlayer?.name ?? 'Joueur')
+    ? resolvePlayerPlaceholders(
+        currentQuestion.texte,
+        config.players.map((player) => ({ id: player.id, name: player.name, emoji: player.avatar })),
+        [],
+        `${currentQuestion.id}:${round}`,
+        targetedPlayer?.id,
+      )
     : currentQuestion.texte;
 
   return (

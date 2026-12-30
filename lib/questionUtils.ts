@@ -1,5 +1,66 @@
 import { questions } from '@/data/questions';
-import type { GameId, QuestionItem } from '@/lib/types';
+import { ALL_QUESTIONS } from '@/lib/legacy/questions';
+import type { GameId, QuestionItem, QuestionType } from '@/lib/types';
+
+const legacyGameMap: Partial<Record<string, GameId>> = {
+  verite_ou_bois: 'verite_ou_bois',
+  action_ou_verite: 'action_ou_verite',
+  gages_defis: 'action_ou_verite',
+  je_nai_jamais: 'je_nai_jamais',
+  qui_dans_groupe: 'qui_dans_le_groupe',
+  debats_votes: 'qui_dans_le_groupe',
+  tu_preferes: 'tu_preferes',
+  pour_combien: 'pour_combien',
+  cest_un_10: 'pour_combien',
+  connais_ton_partenaire: 'connais_ton_partenaire',
+  test_de_purete: 'connais_ton_partenaire',
+  confessions: 'connais_ton_partenaire',
+  phrases_a_trous: 'tu_preferes'
+};
+
+function normalizeText(text: string): string {
+  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+
+function legacyToQuestionItem(question: (typeof ALL_QUESTIONS)[number]): QuestionItem | null {
+  const game = legacyGameMap[question.game];
+  if (!game) return null;
+
+  const mode = question.theme === 'hot'
+    ? ['hot']
+    : question.theme === 'hard'
+      ? ['classique', 'hard']
+      : ['classique'];
+  const tags = [...question.tags, `niveau_${question.level}`];
+  let cible: QuestionItem['cible'] = 'joueur_actuel';
+  if (question.type === 'never' || question.tags.includes('groupe') || question.type === 'vote') cible = 'tout_le_groupe';
+  if (question.game === 'connais_ton_partenaire' || question.tags.includes('couple')) cible = 'couple';
+
+  const typeMap: Record<string, QuestionType> = {
+    question: 'question',
+    never: 'never',
+    defi: 'defi',
+    dilemme: 'dilemme',
+    action: 'defi',
+    vote: 'question',
+    purete: 'question',
+    trous: 'dilemme',
+    '10mais': 'dilemme',
+    confession: 'confession',
+    couple: 'question'
+  };
+
+  return {
+    id: `legacy-${question.id}`,
+    texte: question.text,
+    jeu: [game],
+    tags,
+    cible,
+    type: typeMap[question.type] ?? 'question',
+    niveau: question.level,
+    mode
+  };
+}
 
 export function getQuestionsForGame(gameId: GameId, options?: {
   allowHot?: boolean;
@@ -8,7 +69,16 @@ export function getQuestionsForGame(gameId: GameId, options?: {
   levels?: number[];
   selectedTags?: string[];
 }): QuestionItem[] {
-  return questions.filter((question) => {
+  const legacyQuestions = ALL_QUESTIONS
+    .map(legacyToQuestionItem)
+    .filter((question): question is QuestionItem => question !== null);
+  const combined = [...questions, ...legacyQuestions];
+  const unique = combined.filter((question, index, all) => {
+    const key = normalizeText(question.texte);
+    return all.findIndex((item) => normalizeText(item.texte) === key) === index;
+  });
+
+  return unique.filter((question) => {
     if (!question.jeu.includes(gameId)) return false;
 
     if (question.mode.includes('hot') && !options?.allowHot) return false;

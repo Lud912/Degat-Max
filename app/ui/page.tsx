@@ -154,26 +154,6 @@ export default function PartyModePage() {
 
   return (
     <div className="min-h-dvh bg-abyss">
-      {tab !== 'players' && (
-        <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/90 px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-2 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-[430px] items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => setTab('players')}
-              className="min-h-[44px] rounded-xl border border-white/10 px-3 text-sm font-semibold text-zinc-300"
-            >
-              Retour
-            </button>
-            <a
-              href="/"
-              className="min-h-[44px] rounded-xl border border-white/10 px-3 text-sm font-semibold leading-[44px] text-zinc-300"
-            >
-              Quitter
-            </a>
-          </div>
-        </header>
-      )}
-
       {tab === 'players' && (
         <PlayersScreen
           players={players}
