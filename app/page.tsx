@@ -82,6 +82,30 @@ export default function HomePage() {
           </nav>
         </header>
 
+        <Link
+          href="/ui"
+          aria-label="Ouvrir le Party Mode : Mix, Sentence et Le PMU"
+          className="mt-4 flex min-h-[112px] w-full items-center gap-4 overflow-hidden rounded-3xl border border-fuchsia-500/50 bg-gradient-to-r from-fuchsia-500/20 via-violet-500/10 to-cyan-500/10 p-4 shadow-[0_0_32px_-12px_rgba(217,70,239,0.8)] transition hover:border-fuchsia-400 active:scale-[0.99]"
+        >
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-fuchsia-400/40 bg-fuchsia-500/20 text-2xl" aria-hidden="true">
+            🎲
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-fuchsia-300">
+              Nouveau · Party Mode
+            </span>
+            <span className="mt-1 block break-words text-xl font-black leading-tight text-white">
+              Mix, Sentence &amp; Le PMU
+            </span>
+            <span className="mt-1 block text-sm leading-snug text-zinc-300">
+              Lancer une soirée sans limite
+            </span>
+          </span>
+          <span className="shrink-0 text-xl text-fuchsia-300" aria-hidden="true">
+            →
+          </span>
+        </Link>
+
         <section className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {games.map((game) => (
             <Link
