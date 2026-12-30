@@ -195,7 +195,11 @@ export default function PartyModePage() {
           onInputChange={setDraft}
           onAddPlayer={addPlayer}
           onRemovePlayer={(id) => setPlayers((current) => current.filter((p) => p.id !== id))}
-          onStart={() => setTab('modes')}
+          onStart={() => {
+            if (mode === 'sentence') setTab('sentence');
+            else if (mode === 'pmu') setTab('pmu');
+            else setTab('modes');
+          }}
         />
       )}
 
@@ -353,15 +357,21 @@ export default function PartyModePage() {
             }
             const horse = horses.find((item) => item.suit === targetSuit);
             const rank = horse?.arrivalRank ?? 0;
-            const quantity = calculatePmuPenalty(bet.stake, rank, ranking.length);
+            const penalty = calculatePmuPenalty(bet.stake, rank, ranking.length, hardcore);
+            const isWinner = ranking.length > 0 && rank === 1;
+            const winnerQuantity = bet.stake === 'cul-sec'
+              ? { unit: 'cul-sec' as const, count: bet.target.kind === 'suit' ? 2 : 1 }
+              : { unit: 'sips' as const, count: bet.stake * (bet.target.kind === 'suit' ? 2 : 1) };
             return {
               playerId: bet.playerId,
               playerName: bet.playerName,
               target: bet.target,
               stake: bet.stake,
-              outcomes: quantity
-                ? [{ kind: 'drink' as const, quantity, reason: rank === ranking.length ? 'Dernier cheval arrivé' : 'Avant-dernier cheval arrivé' }]
-                : []
+              outcomes: isWinner
+                ? [{ kind: 'give' as const, quantity: winnerQuantity, reason: bet.target.kind === 'suit' ? 'Cheval gagnant · 2× la mise' : 'Couleur gagnante · 1× la mise' }]
+                : penalty
+                  ? [{ kind: 'drink' as const, quantity: penalty, reason: rank === ranking.length ? 'Dernier cheval arrivé' : 'Avant-dernier cheval arrivé' }]
+                  : []
             };
           })}
           onReplay={() => {

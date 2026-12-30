@@ -76,7 +76,7 @@ function WinnerHero({ suit }: { suit: PmuSuit }) {
   );
 }
 
-function HardcoreRanking({ ranking }: { ranking: readonly PmuSuit[] }) {
+function RankingView({ ranking, hardcore }: { ranking: readonly PmuSuit[]; hardcore: boolean }) {
   return (
     <ol aria-label="Classement final" className="flex flex-col gap-2">
       {ranking.map((suit, index) => {
@@ -100,11 +100,13 @@ function HardcoreRanking({ ranking }: { ranking: readonly PmuSuit[] }) {
             </span>
             <span className="min-w-0 flex-1 truncate font-semibold">{meta.label}</span>
             <span className="shrink-0 text-xs font-semibold text-zinc-500">
-              {index === ranking.length - 1
-                ? 'Boit 2×'
-                : index === ranking.length - 2
-                  ? 'Boit 1×'
-                  : 'Rien'}
+              {!hardcore
+                ? 'Rien'
+                : index === ranking.length - 1
+                  ? 'Boit 2×'
+                  : index === ranking.length - 2
+                    ? 'Boit 1×'
+                    : 'Rien'}
             </span>
           </li>
         );
@@ -186,7 +188,7 @@ export default function PmuResultsView({ hardcore, ranking, results, onReplay, o
           <h1 className="font-display text-5xl leading-none tracking-wide">Arrivée</h1>
         </header>
 
-        {hardcore ? <HardcoreRanking ranking={ranking} /> : winner && <WinnerHero suit={winner} />}
+        {hardcore ? <RankingView ranking={ranking} hardcore={hardcore} /> : winner && <WinnerHero suit={winner} />}
 
         <section aria-labelledby="pmu-results-title" className="flex flex-col gap-3">
           <h2 id="pmu-results-title" className="text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">

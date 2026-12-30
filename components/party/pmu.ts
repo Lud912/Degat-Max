@@ -75,7 +75,8 @@ export function getPmuLastRankRule(rank: number, rankingSize: number): PmuLastRa
   return 'none';
 }
 
-export function calculatePmuPenalty(stake: PmuStake, rank: number, rankingSize: number): PmuQuantity | null {
+export function calculatePmuPenalty(stake: PmuStake, rank: number, rankingSize: number, hardcore = false): PmuQuantity | null {
+  if (!hardcore) return null;
   const rule = getPmuLastRankRule(rank, rankingSize);
   if (rule === 'none') return null;
 

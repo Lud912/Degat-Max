@@ -10,7 +10,8 @@ interface PmuRule {
   outcome: Outcome;
 }
 
-const PMU_RULES: PmuRule[] = [
+const WINNER_RULE: PmuRule = { rank: 'Gagnant', label: 'Distribue 2× sa mise', outcome: 'give' };
+const PMU_HARDCORE_RULES: PmuRule[] = [
   { rank: 'Dernier', label: 'Boit 2× la mise', outcome: 'drink' },
   { rank: 'Avant-dernier', label: 'Boit 1× la mise', outcome: 'drink' }
 ];
@@ -55,7 +56,7 @@ export function HardcoreSwitch({ checked, onCheckedChange }: HardcoreSwitchProps
           Hardcore
         </span>
         <span id="hardcore-desc" className="text-sm leading-relaxed text-zinc-400">
-          {checked ? 'Course complète en mode hardcore' : 'Course courte en mode normal'}
+          {checked ? 'Malus dernier & avant-dernier actif' : 'Standard : aucune pénalité aux derniers'}
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-2">
@@ -102,7 +103,7 @@ export interface PmuRulesRecapProps {
 }
 
 export function PmuRulesRecap({ hardcore }: PmuRulesRecapProps) {
-  const rules = PMU_RULES;
+  const rules = hardcore ? [WINNER_RULE, ...PMU_HARDCORE_RULES] : [WINNER_RULE];
 
   return (
     <section
@@ -126,11 +127,11 @@ export function PmuRulesRecap({ hardcore }: PmuRulesRecapProps) {
       <p className="text-pretty text-[15px] leading-relaxed text-zinc-300">
         {hardcore ? (
           <>
-            Course jusqu’au <strong className="text-zinc-50">dernier cheval arrivé</strong>.
+            Le gagnant distribue 2× sa mise. En plus, le <strong className="text-zinc-50">dernier boit 2×</strong> sa mise et l’<strong className="text-zinc-50">avant-dernier boit 1×</strong>.
           </>
         ) : (
           <>
-            Arrêt anticipé au <strong className="text-zinc-50">premier cheval arrivé</strong>.
+            <strong className="text-zinc-50">Pas de malus</strong> pour les derniers chevaux : le gagnant distribue seulement 2× sa mise.
           </>
         )}
       </p>
