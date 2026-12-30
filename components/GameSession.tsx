@@ -97,10 +97,80 @@ export default function GameSession({ gameId }: Props) {
   }
 
   if (!currentQuestion) {
+    const replay = () => {
+      setUsedIds([]);
+      setRound(1);
+      setTimerSeconds(null);
+      setIsRunning(false);
+      setCurrentQuestion(pickRandomQuestion(questions, []));
+    };
+
+    const recycle = () => {
+      setUsedIds([]);
+      setRound((value) => value + 1);
+      setCurrentQuestion(pickRandomQuestion(questions, []));
+    };
+
+    const resetFilters = () => {
+      const resetConfig = {
+        ...config,
+        allowHot: true,
+        allowAlcohol: true,
+        allowCouple: true,
+        categoryFilter: []
+      };
+      setConfig(resetConfig);
+      window.localStorage.setItem(`degat-max-config-${gameId}`, JSON.stringify(resetConfig));
+    };
+
+    const initialDeckEmpty = questions.length === 0;
+
     return (
-      <div className="flex h-dvh items-center justify-center overflow-hidden px-4 text-center text-slate-300">
-        Il n’y a plus de questions disponibles pour cette configuration.
-      </div>
+      <main className="flex h-dvh flex-col overflow-hidden bg-abyss px-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+        <section className="mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col justify-center gap-5">
+          <header className="flex flex-col gap-2 text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-neon-violet">Fin du deck</p>
+            <h1 className="font-display text-4xl leading-tight tracking-wide">Il n’y a plus de questions disponibles</h1>
+            <p className="text-sm text-zinc-400">pour cette configuration</p>
+          </header>
+
+          <dl className="grid grid-cols-3 gap-2 rounded-2xl border border-white/10 bg-zinc-900/80 p-3 text-center">
+            <div className="min-w-0">
+              <dt className="text-[10px] uppercase tracking-wider text-zinc-500">Jeu / mode</dt>
+              <dd className="mt-1 truncate text-sm font-semibold text-zinc-100">{gameId}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-zinc-500">Tours</dt>
+              <dd className="mt-1 font-display text-2xl text-zinc-100">{round}</dd>
+            </div>
+            <div>
+              <dt className="text-[10px] uppercase tracking-wider text-zinc-500">Joueurs</dt>
+              <dd className="mt-1 font-display text-2xl text-zinc-100">{config.players.length}</dd>
+            </div>
+          </dl>
+
+          <div className="flex flex-col gap-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {!initialDeckEmpty && (
+              <>
+                <button type="button" onClick={replay} className="min-h-[52px] rounded-2xl bg-neon-violet font-display text-xl tracking-wide text-abyss">
+                  Rejouer
+                </button>
+                <button type="button" onClick={recycle} className="min-h-[52px] rounded-2xl border border-neon-cyan/50 bg-neon-cyan/10 font-display text-lg tracking-wide text-neon-cyan">
+                  Continuer en recyclant
+                </button>
+              </>
+            )}
+            {initialDeckEmpty && (
+              <button type="button" onClick={resetFilters} className="min-h-[52px] rounded-2xl bg-neon-pink font-display text-lg tracking-wide text-abyss">
+                Réinitialiser les filtres
+              </button>
+            )}
+            <button type="button" onClick={() => router.push(`/jeu/${gameId}`)} className="min-h-[52px] rounded-2xl border border-white/10 bg-zinc-900/80 text-sm font-semibold text-zinc-200">
+              Retour / Changer de mode
+            </button>
+          </div>
+        </section>
+      </main>
     );
   }
 
