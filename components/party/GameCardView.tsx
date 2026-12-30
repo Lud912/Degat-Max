@@ -39,8 +39,8 @@ export default function GameCardView({
 
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col">
-        <header className="flex items-center justify-between gap-3 px-4 pb-2 pt-4">
+      <div className="mx-auto flex h-dvh w-full max-w-[430px] flex-col">
+        <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
           <div className="flex min-w-0 items-center gap-2">
             <span
               className={clsx(
@@ -68,7 +68,7 @@ export default function GameCardView({
           </button>
         </header>
 
-        <main className="flex flex-1 flex-col justify-center overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <main className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <article
             aria-live="polite"
             className={clsx(
@@ -86,7 +86,7 @@ export default function GameCardView({
 
         <nav
           aria-label="Navigation des cartes"
-          className="sticky bottom-0 flex gap-3 border-t border-white/10 bg-abyss/90 px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur-xl"
+          className="flex shrink-0 gap-3 border-t border-white/10 bg-abyss px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
         >
           <button
             type="button"

@@ -90,7 +90,7 @@ export default function GameSession({ gameId }: Props) {
 
   if (!config) {
     return (
-      <div className="glass-card rounded-[2rem] border border-white/10 p-8 text-center text-slate-300">
+      <div className="flex h-dvh items-center justify-center overflow-hidden px-4 text-center text-slate-300">
         Chargement de la partie...
       </div>
     );
@@ -98,7 +98,7 @@ export default function GameSession({ gameId }: Props) {
 
   if (!currentQuestion) {
     return (
-      <div className="glass-card rounded-[2rem] border border-white/10 p-8 text-center text-slate-300">
+      <div className="flex h-dvh items-center justify-center overflow-hidden px-4 text-center text-slate-300">
         Il n’y a plus de questions disponibles pour cette configuration.
       </div>
     );
