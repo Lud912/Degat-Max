@@ -29,7 +29,7 @@ import { getMixedQuestions } from '@/lib/questionUtils';
 import type { GameId } from '@/lib/types';
 import { resolvePlayerPlaceholders } from '@/lib/playerPlaceholders';
 
-type PartyTab = 'players' | 'modes' | 'mix-selector' | 'mix-settings' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
+type PartyTab = 'players' | 'modes' | 'mix-selector' | 'mix-settings' | 'pmu-players' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
 
 const PMU_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'] as const;
 
@@ -84,7 +84,7 @@ export default function PartyModePage() {
     const directMode = new URLSearchParams(window.location.search).get('mode');
     if (directMode === 'pmu') {
       setMode('pmu');
-      setTab('pmu');
+      setTab('pmu-players');
     }
     if (directMode === 'sentence') {
       setMode('sentence');
@@ -209,7 +209,15 @@ export default function PartyModePage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-violet">Mode de jeu</p>
             <h1 className="font-display text-5xl leading-none tracking-wide">On joue à quoi ?</h1>
           </header>
-          <ModeSelector selectedId={mode} onSelect={setMode} />
+          <ModeSelector
+            selectedId={mode}
+            onSelect={(id) => {
+              setMode(id);
+              if (id === 'mix') setTab('mix-selector');
+              if (id === 'pmu') setTab('pmu-players');
+              if (id === 'sentence') setTab('players');
+            }}
+          />
           <button
             type="button"
             onClick={() => {
@@ -267,11 +275,26 @@ export default function PartyModePage() {
         </section>
       )}
 
+      {tab === 'pmu-players' && (
+        <PlayersScreen
+          players={players}
+          inputValue={draft}
+          onInputChange={setDraft}
+          onAddPlayer={addPlayer}
+          onRemovePlayer={(id) => setPlayers((current) => current.filter((player) => player.id !== id))}
+          onStart={() => setTab('pmu')}
+          minPlayers={2}
+          title="Joueurs du PMU"
+          subtitle="Ajoute au moins 2 joueurs avant les mises."
+          onBack={() => setTab('modes')}
+        />
+      )}
+
       {tab === 'pmu' && (
         <PmuSettingsScreen
           hardcore={hardcore}
           onHardcoreChange={setHardcore}
-          onBack={() => setTab('modes')}
+          onBack={() => setTab('pmu-players')}
           onConfirm={() => setTab('bets')}
         />
       )}
