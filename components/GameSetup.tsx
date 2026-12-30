@@ -93,6 +93,7 @@ export default function GameSetup({ gameId }: Props) {
       minPlayers={2}
       title={game.title}
       subtitle={game.description}
+      onBack={() => router.push('/')}
     />
   );
 }

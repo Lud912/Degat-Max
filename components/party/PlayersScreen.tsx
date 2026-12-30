@@ -18,6 +18,7 @@ export interface PlayersScreenProps {
   minPlayers?: number;
   title?: string;
   subtitle?: string;
+  onBack?: () => void;
 }
 
 export default function PlayersScreen({
@@ -29,14 +30,32 @@ export default function PlayersScreen({
   onStart,
   minPlayers = 2,
   title = 'Qui joue ce soir ?',
-  subtitle = 'Ajoute au moins 2 joueurs pour lancer la partie.'
+  subtitle = 'Ajoute au moins 2 joueurs pour lancer la partie.',
+  onBack
 }: PlayersScreenProps) {
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 overflow-y-auto px-4 pb-32 pt-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 overflow-y-auto px-4 pb-32 pt-[max(0.75rem,env(safe-area-inset-top))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {onBack && (
+          <header className="flex shrink-0 items-center gap-3">
+            <button
+              type="button"
+              onClick={onBack}
+              aria-label="Retour"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-zinc-900/80 text-xl text-zinc-200"
+            >
+              ←
+            </button>
+            <span className="min-w-0 flex-1 truncate font-display text-2xl leading-none tracking-wide text-zinc-50">{title}</span>
+          </header>
+        )}
         <header className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan">Joueurs</p>
-          <h1 className="text-balance font-display text-5xl leading-none tracking-wide">{title}</h1>
+          {!onBack && (
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan">Joueurs</p>
+          )}
+          {!onBack && (
+            <h1 className="text-balance font-display text-5xl leading-none tracking-wide">{title}</h1>
+          )}
           <p className="text-pretty text-[15px] leading-relaxed text-zinc-400">{subtitle}</p>
         </header>
 
