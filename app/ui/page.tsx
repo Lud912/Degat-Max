@@ -155,7 +155,7 @@ export default function PartyModePage() {
   return (
     <div className="min-h-dvh bg-abyss">
       {tab !== 'players' && (
-        <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/90 px-4 py-2 backdrop-blur-xl">
+        <header className="sticky top-0 z-40 border-b border-white/10 bg-abyss/90 px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-2 backdrop-blur-xl">
           <div className="mx-auto flex max-w-[430px] items-center justify-between gap-3">
             <button
               type="button"
@@ -186,7 +186,7 @@ export default function PartyModePage() {
       )}
 
       {tab === 'modes' && (
-        <section className="mx-auto flex min-h-dvh max-w-[430px] flex-col gap-6 px-4 pb-8 pt-8 text-zinc-50">
+        <section className="mx-auto flex min-h-dvh max-w-[430px] flex-col gap-6 px-4 pb-8 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
           <header className="flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-violet">Mode de jeu</p>
             <h1 className="font-display text-5xl leading-none tracking-wide">On joue à quoi ?</h1>

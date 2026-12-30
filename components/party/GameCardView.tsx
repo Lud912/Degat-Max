@@ -40,7 +40,7 @@ export default function GameCardView({
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
       <div className="mx-auto flex h-dvh w-full max-w-[430px] flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-2">
+        <header className="flex shrink-0 items-center justify-between gap-3 px-4 pt-[calc(env(safe-area-inset-top)+14px)] pb-2">
           <div className="flex min-w-0 items-center gap-2">
             <span
               className={clsx(

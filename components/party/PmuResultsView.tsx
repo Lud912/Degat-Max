@@ -167,7 +167,7 @@ export default function PmuResultsView({ hardcore, ranking, results, onReplay, o
 
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <header className="flex flex-col gap-2">
           <span className="flex items-center gap-2">
             <span className="flex items-center gap-1.5 rounded-full border border-neon-amber/60 bg-neon-amber/15 px-3 py-1 text-xs font-bold uppercase tracking-wider text-neon-amber">

@@ -35,7 +35,7 @@ export default function PlayersScreen({
 }: PlayersScreenProps) {
   return (
     <section className="flex h-dvh flex-col overflow-hidden bg-abyss text-zinc-50">
-      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 overflow-y-auto px-4 pb-32 pt-[max(0.75rem,env(safe-area-inset-top))] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="mx-auto flex w-full max-w-[430px] flex-1 flex-col gap-6 overflow-y-auto px-4 pb-32 pt-[calc(env(safe-area-inset-top)+14px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {onBack && (
           <header className="flex shrink-0 items-center gap-3">
             <button

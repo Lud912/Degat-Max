@@ -54,7 +54,7 @@ const games = [
 
 export default function HomePage() {
   return (
-    <main className="min-h-dvh bg-[#09090b] text-zinc-100 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+    <main className="min-h-dvh bg-[#09090b] text-zinc-100 pt-[calc(env(safe-area-inset-top)+14px)] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
         <header className="flex items-center justify-between gap-3 py-4 border-b border-zinc-800/80">
           <div className="min-w-0">
