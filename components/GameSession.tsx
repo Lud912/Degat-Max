@@ -192,7 +192,7 @@ export default function GameSession({ gameId }: Props) {
   }
 
   const targetedPlayer = config.players[(round - 1) % config.players.length];
-  const renderedText = typeof currentQuestion.texte === 'string'
+  const resolvedText = typeof currentQuestion.texte === 'string'
     ? resolvePlayerPlaceholders(
         currentQuestion.texte,
         config.players.map((player) => ({ id: player.id, name: player.name, emoji: player.avatar })),
@@ -202,13 +202,18 @@ export default function GameSession({ gameId }: Props) {
       )
     : currentQuestion.texte;
 
+  const hasPlaceholder = /\{(j1|j2|player|target|couple)\}/i.test(currentQuestion.texte);
+  const renderedText = hasPlaceholder
+    ? resolvedText
+    : `${targetedPlayer?.name ? `${targetedPlayer.name}, ` : ''}${resolvedText}`;
+
   return (
     <GameCardView
       badgeLabel={`Tour ${round}`}
       accent="violet"
       cardLabel={currentQuestion.type}
       text={renderedText}
-      footnote={`Niveau ${config.selectedLevel} · Hot ${config.allowHot ? 'ON' : 'OFF'} · Alcool ${config.allowAlcohol ? 'ON' : 'OFF'} · Couple ${config.allowCouple ? 'ON' : 'OFF'} · Gorgées ${config.minSips ?? 1}-${config.maxSips ?? 5} · Commandement ${config.enableCommandement ? `${config.commandementPenalty ?? 3}` : 'OFF'} · ${currentQuestion.mode.join(', ') || 'classique'}`}
+      footnote={targetedPlayer?.name ? `Tour de ${targetedPlayer.name}` : undefined}
       progress={{ current: round, total: Math.max(questions.length - usedIds.length, round) }}
       onQuit={() => router.push(`/jeu/${gameId}`)}
       onPrevious={round > 1 ? () => setRound((value) => Math.max(1, value - 1)) : undefined}

@@ -25,7 +25,7 @@ export const PARTY_MODES: PartyMode[] = [
   {
     id: 'mix',
     title: 'Mix',
-    description: 'Tous les jeux mélangés au hasard. Personne ne sait ce qui arrive.',
+    description: 'Plusieurs modes de jeu mélangés au hasard, sans PMU ni mode couple.',
     badge: 'Populaire',
     icon: Shuffle,
     accent: 'cyan'

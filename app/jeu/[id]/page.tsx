@@ -3,7 +3,6 @@ import GameSetup from '@/components/GameSetup';
 import type { GameId } from '@/lib/types';
 
 const gameLabels: Record<string, { title: string; description: string }> = {
-  verite_ou_bois: { title: 'Vérité ou Bois', description: 'Réponds à la question ou bois.' },
   action_ou_verite: { title: 'Action ou Vérité', description: 'Choisis entre défi ou vérité.' },
   je_nai_jamais: { title: "Je n'ai jamais", description: 'Découvre qui l’a déjà fait.' },
   qui_dans_le_groupe: { title: 'Qui dans le groupe ?', description: 'Désigne un membre du groupe.' },

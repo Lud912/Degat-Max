@@ -10,13 +10,6 @@ const pmuGame = {
 
 const games = [
   {
-    id: 'verite_ou_bois',
-    title: 'Vérité ou Bois',
-    subtitle: 'Réponses ou gorgées',
-    badge: 'Classique',
-    accent: 'border-fuchsia-500/40 hover:border-fuchsia-400',
-  },
-  {
     id: 'action_ou_verite',
     title: 'Action ou Vérité',
     subtitle: 'Choisis entre défi ou vérité',
@@ -100,10 +93,10 @@ export default function HomePage() {
           </span>
           <span className="min-w-0 flex-1">
             <span className="block text-[11px] font-semibold uppercase tracking-[0.24em] text-fuchsia-300">
-              Party Mode · Hors les 7 jeux classiques
+              Party Mode · Mix, Sentence &amp; Le PMU
             </span>
             <span className="mt-1 block break-words text-xl font-black leading-tight text-white">
-              Mix, Sentence &amp; Le PMU
+              Mix multi-jeux
             </span>
             <span className="mt-1 block text-sm leading-snug text-zinc-300">
               Lancer une soirée sans limite

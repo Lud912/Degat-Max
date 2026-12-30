@@ -74,7 +74,7 @@ export default function PartyModePage() {
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('mode') === 'pmu') {
       setMode('pmu');
-      setTab('modes');
+      setTab('pmu');
     }
   }, []);
   const [hardcore, setHardcore] = useState(false);
