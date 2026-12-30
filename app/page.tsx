@@ -84,7 +84,7 @@ export default function HomePage() {
         </header>
 
         <Link
-          href="/ui"
+          href="/ui?tab=mix-selector"
           aria-label="Ouvrir le Party Mode : Mix, Sentence et Le PMU"
           className="mt-4 flex min-h-[112px] w-full items-center gap-4 overflow-hidden rounded-3xl border border-fuchsia-500/50 bg-gradient-to-r from-fuchsia-500/20 via-violet-500/10 to-cyan-500/10 p-4 shadow-[0_0_32px_-12px_rgba(217,70,239,0.8)] transition hover:border-fuchsia-400 active:scale-[0.99]"
         >

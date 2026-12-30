@@ -81,7 +81,15 @@ export default function PartyModePage() {
   const [selectedMixGames, setSelectedMixGames] = useState<GameId[]>([...mixGameOptions]);
 
   useEffect(() => {
-    const directMode = new URLSearchParams(window.location.search).get('mode');
+    const params = new URLSearchParams(window.location.search);
+    const directMode = params.get('mode');
+    const directTab = params.get('tab');
+
+    if (directTab === 'mix-selector') {
+      setMode('mix');
+      setTab('mix-selector');
+      return;
+    }
     if (directMode === 'pmu') {
       setMode('pmu');
       setTab('pmu-players');
