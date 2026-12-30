@@ -10,13 +10,9 @@ interface PmuRule {
   outcome: Outcome;
 }
 
-const SOFT_RULES: PmuRule[] = [{ rank: '1er', label: 'Distribue 2× la mise', outcome: 'give' }];
-
-const HARDCORE_RULES: PmuRule[] = [
-  { rank: '1er', label: 'Distribue 2× la mise', outcome: 'give' },
-  { rank: '2e', label: 'Rien, il s’en sort', outcome: 'neutral' },
-  { rank: '3e', label: 'Boit 1× la mise', outcome: 'drink' },
-  { rank: '4e', label: 'Boit 2× la mise', outcome: 'drink' }
+const PMU_RULES: PmuRule[] = [
+  { rank: 'Dernier', label: 'Boit 2× la mise', outcome: 'drink' },
+  { rank: 'Avant-dernier', label: 'Boit 1× la mise', outcome: 'drink' }
 ];
 
 const outcomeStyles: Record<Outcome, { icon: LucideIcon; className: string }> = {
@@ -59,7 +55,7 @@ export function HardcoreSwitch({ checked, onCheckedChange }: HardcoreSwitchProps
           Hardcore
         </span>
         <span id="hardcore-desc" className="text-sm leading-relaxed text-zinc-400">
-          {checked ? 'Jusqu’au 3e cheval' : 'Jusqu’au 1er cheval'}
+          {checked ? 'Course complète en mode hardcore' : 'Course courte en mode normal'}
         </span>
       </span>
       <span className="flex shrink-0 items-center gap-2">
@@ -106,7 +102,7 @@ export interface PmuRulesRecapProps {
 }
 
 export function PmuRulesRecap({ hardcore }: PmuRulesRecapProps) {
-  const rules = hardcore ? HARDCORE_RULES : SOFT_RULES;
+  const rules = PMU_RULES;
 
   return (
     <section
@@ -130,11 +126,11 @@ export function PmuRulesRecap({ hardcore }: PmuRulesRecapProps) {
       <p className="text-pretty text-[15px] leading-relaxed text-zinc-300">
         {hardcore ? (
           <>
-            Arrêt au <strong className="text-zinc-50">3e cheval arrivé</strong>.
+            Course jusqu’au <strong className="text-zinc-50">dernier cheval arrivé</strong>.
           </>
         ) : (
           <>
-            Arrêt au <strong className="text-zinc-50">1er cheval arrivé</strong>.
+            Arrêt anticipé au <strong className="text-zinc-50">premier cheval arrivé</strong>.
           </>
         )}
       </p>

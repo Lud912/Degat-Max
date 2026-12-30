@@ -29,7 +29,9 @@ export {
   formatStake,
   formatQuantity,
   isSameTarget,
-  targetLabel
+  targetLabel,
+  getPmuLastRankRule,
+  calculatePmuPenalty
 } from './pmu';
 export type { PmuSuit, PmuColor, PmuBetTarget, PmuStake, PmuPlacedBet, PmuQuantity } from './pmu';
 export { accentStyles, accentAt, NEON_ACCENTS } from './accents';

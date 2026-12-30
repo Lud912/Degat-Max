@@ -20,7 +20,7 @@ export type PmuOutcomeKind = 'give' | 'drink';
 export interface PmuOutcomeLine {
   kind: PmuOutcomeKind;
   quantity: PmuQuantity;
-  /** Why, e.g. "1er arrivé ×2" or "Couleur gagnante ×1". */
+  /** Explication du gain ou de la pénalité appliquée. */
   reason: string;
 }
 
@@ -42,7 +42,6 @@ export interface PmuResultsViewProps {
   onQuit: () => void;
 }
 
-const HARDCORE_RULE_LABELS = ['Distribue 2×', 'Rien', 'Boit 1×', 'Boit 2×'];
 
 const outcomeStyles: Record<PmuOutcomeKind | 'none', { icon: LucideIcon; className: string; verb: string }> = {
   give: { icon: Send, className: 'bg-neon-cyan/15 text-neon-cyan', verb: 'Distribue' },
@@ -50,8 +49,10 @@ const outcomeStyles: Record<PmuOutcomeKind | 'none', { icon: LucideIcon; classNa
   none: { icon: Minus, className: 'bg-white/5 text-zinc-400', verb: 'Rien' }
 };
 
-function rankLabel(index: number) {
-  return index === 0 ? '1er' : `${index + 1}e`;
+function rankLabel(index: number, rankingSize: number) {
+  if (index === rankingSize - 1) return 'Dernier';
+  if (index === rankingSize - 2) return 'Avant-dernier';
+  return `${index + 1}e`;
 }
 
 function WinnerHero({ suit }: { suit: PmuSuit }) {
@@ -92,13 +93,19 @@ function HardcoreRanking({ ranking }: { ranking: readonly PmuSuit[] }) {
             )}
           >
             <span className={clsx('w-10 shrink-0 font-display text-2xl leading-none', isFirst ? 'text-neon-amber' : 'text-zinc-400')}>
-              {rankLabel(index)}
+              {rankLabel(index, ranking.length)}
             </span>
             <span className={clsx('text-2xl leading-none', colorTextClass[meta.color])} aria-hidden="true">
               {meta.symbol}
             </span>
             <span className="min-w-0 flex-1 truncate font-semibold">{meta.label}</span>
-            <span className="shrink-0 text-xs font-semibold text-zinc-500">{HARDCORE_RULE_LABELS[index]}</span>
+            <span className="shrink-0 text-xs font-semibold text-zinc-500">
+              {index === ranking.length - 1
+                ? 'Boit 2×'
+                : index === ranking.length - 2
+                  ? 'Boit 1×'
+                  : 'Rien'}
+            </span>
           </li>
         );
       })}

@@ -18,48 +18,39 @@ import {
   type PmuDrawnCard,
   type PmuHorse,
   type PmuPlacedBet,
-  type PmuPlayerResult,
   type PmuStake,
   type PmuSuit,
   type PmuTrap,
+  calculatePmuPenalty,
+  suitMeta,
   type SentenceChoice
 } from '@/components/party';
 
 type PartyTab = 'players' | 'modes' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
 
-const demoDeck: PmuDrawnCard[] = [
-  { suit: 'heart', rank: '7' },
-  { suit: 'spade', rank: 'R' },
-  { suit: 'club', rank: '3' },
-  { suit: 'diamond', rank: 'V' },
-  { suit: 'heart', rank: '9' },
-  { suit: 'spade', rank: '2' },
-  { suit: 'heart', rank: 'D' },
-  { suit: 'diamond', rank: '5' },
-  { suit: 'club', rank: '10' },
-  { suit: 'heart', rank: '4' },
-  { suit: 'spade', rank: '8' },
-  { suit: 'heart', rank: 'A' },
-  { suit: 'club', rank: '6' },
-  { suit: 'heart', rank: '2' },
-  { suit: 'diamond', rank: '9' },
-  { suit: 'spade', rank: 'V' },
-  { suit: 'diamond', rank: '7' },
-  { suit: 'club', rank: 'R' },
-  { suit: 'spade', rank: '5' },
-  { suit: 'diamond', rank: 'A' },
-  { suit: 'club', rank: '9' },
-  { suit: 'spade', rank: '3' },
-  { suit: 'club', rank: 'D' },
-  { suit: 'diamond', rank: '3' },
-  { suit: 'heart', rank: '3' },
-  { suit: 'spade', rank: '9' },
-  { suit: 'diamond', rank: 'R' },
-  { suit: 'club', rank: '4' },
-  { suit: 'heart', rank: '6' },
-  { suit: 'spade', rank: 'D' },
-  { suit: 'diamond', rank: '8' }
-];
+const PMU_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'] as const;
+
+function secureRandomIndex(maxExclusive: number): number {
+  if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    const limit = 0x100000000 - (0x100000000 % maxExclusive);
+    const values = new Uint32Array(1);
+    do {
+      crypto.getRandomValues(values);
+    } while (values[0] >= limit);
+    return values[0] % maxExclusive;
+  }
+  return Math.floor(Math.random() * maxExclusive);
+}
+
+function createPmuDeck(): PmuDrawnCard[] {
+  const suits: PmuSuit[] = ['spade', 'heart', 'diamond', 'club'];
+  const deck = suits.flatMap((suit) => PMU_RANKS.map((rank) => ({ suit, rank })));
+  for (let index = deck.length - 1; index > 0; index -= 1) {
+    const randomIndex = secureRandomIndex(index + 1);
+    [deck[index], deck[randomIndex]] = [deck[randomIndex], deck[index]];
+  }
+  return deck;
+}
 
 const demoTrapSuits: PmuSuit[] = ['club', 'heart', 'diamond', 'spade', 'club'];
 
@@ -71,8 +62,6 @@ const initialHorses: PmuHorse[] = [
 ];
 
 const initialTraps: PmuTrap[] = [1, 2, 3, 4, 5].map((level) => ({ level, revealedSuit: null }));
-
-const demoRanking: PmuSuit[] = ['heart', 'spade', 'diamond', 'club'];
 
 const demoCards: { badge: string; accent: NeonAccent; label: string; text: string }[] = [
   { badge: 'Classique', accent: 'violet', label: 'Défi', text: 'Imite quelqu’un du groupe pendant 20 secondes.' },
@@ -108,14 +97,24 @@ export default function UiShowcasePage() {
 
   const [horses, setHorses] = useState<PmuHorse[]>(initialHorses);
   const [traps, setTraps] = useState<PmuTrap[]>(initialTraps);
+  const [deck, setDeck] = useState<PmuDrawnCard[]>(() => createPmuDeck());
+  const [drawnCard, setDrawnCard] = useState<PmuDrawnCard | null>(null);
   const [drawn, setDrawn] = useState(0);
-  const raceTarget = hardcore ? 3 : 1;
+  const ranking = [...horses]
+    .sort((a, b) => (a.arrivalRank ?? 99) - (b.arrivalRank ?? 99))
+    .map((horse) => horse.suit);
+  const raceTarget = hardcore ? 4 : 1;
   const arrivals = horses.filter((horse) => horse.arrivalRank).length;
-  const raceOver = arrivals >= raceTarget || drawn >= demoDeck.length;
+  const raceOver = arrivals >= raceTarget;
 
   const drawCard = () => {
     if (raceOver) return;
-    const cardDrawn = demoDeck[drawn];
+    let activeDeck = deck;
+    if (activeDeck.length === 0) activeDeck = createPmuDeck();
+    const cardDrawn = activeDeck[0];
+    const remainingDeck = activeDeck.slice(1);
+    setDeck(remainingDeck);
+    setDrawnCard(cardDrawn);
     setDrawn((count) => count + 1);
 
     let next = horses.map((horse) =>
@@ -141,6 +140,8 @@ export default function UiShowcasePage() {
   const resetRace = () => {
     setHorses(initialHorses);
     setTraps(initialTraps);
+    setDeck(createPmuDeck());
+    setDrawnCard(null);
     setDrawn(0);
   };
 
@@ -270,8 +271,8 @@ export default function UiShowcasePage() {
         <PmuTrackView
           horses={horses}
           traps={traps}
-          deckCount={demoDeck.length - drawn}
-          lastCard={drawn > 0 ? demoDeck[drawn - 1] : null}
+          deckCount={deck.length}
+          lastCard={drawnCard}
           onDraw={raceOver ? () => setTab('results') : drawCard}
           drawLabel={raceOver ? 'Voir les résultats' : 'Tirer'}
           hardcore={hardcore}
@@ -282,14 +283,30 @@ export default function UiShowcasePage() {
       {tab === 'results' && (
         <PmuResultsView
           hardcore={hardcore}
-          ranking={demoRanking}
-          results={placedBets.map((bet) => ({
-            playerId: bet.playerId,
-            playerName: bet.playerName,
-            target: bet.target,
-            stake: bet.stake,
-            outcomes: []
-          }))}
+          ranking={ranking}
+          results={placedBets.map((bet) => {
+            let targetSuit: PmuSuit | undefined;
+            if (bet.target.kind === 'suit') {
+              targetSuit = bet.target.suit;
+            } else if ('color' in bet.target) {
+              const targetColor = bet.target.color;
+              targetSuit = horses
+                .filter((horse) => suitMeta[horse.suit].color === targetColor)
+                .sort((a, b) => (a.arrivalRank ?? 99) - (b.arrivalRank ?? 99))[0]?.suit;
+            }
+            const horse = horses.find((item) => item.suit === targetSuit);
+            const rank = horse?.arrivalRank ?? 0;
+            const quantity = calculatePmuPenalty(bet.stake, rank, ranking.length);
+            return {
+              playerId: bet.playerId,
+              playerName: bet.playerName,
+              target: bet.target,
+              stake: bet.stake,
+              outcomes: quantity
+                ? [{ kind: 'drink' as const, quantity, reason: rank === ranking.length ? 'Dernier cheval arrivé' : 'Avant-dernier cheval arrivé' }]
+                : []
+            };
+          })}
           onReplay={() => {
             setPlacedBets([]);
             resetRace();

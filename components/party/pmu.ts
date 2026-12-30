@@ -66,6 +66,24 @@ export function formatStake(stake: PmuStake): string {
 
 export type PmuQuantity = { unit: 'sips'; count: number } | { unit: 'cul-sec'; count: number };
 
+export type PmuLastRankRule = 'none' | 'penultimate' | 'last';
+
+export function getPmuLastRankRule(rank: number, rankingSize: number): PmuLastRankRule {
+  if (rankingSize < 2) return 'none';
+  if (rank === rankingSize) return 'last';
+  if (rank === rankingSize - 1) return 'penultimate';
+  return 'none';
+}
+
+export function calculatePmuPenalty(stake: PmuStake, rank: number, rankingSize: number): PmuQuantity | null {
+  const rule = getPmuLastRankRule(rank, rankingSize);
+  if (rule === 'none') return null;
+
+  const multiplier = rule === 'last' ? 2 : 1;
+  if (stake === 'cul-sec') return { unit: 'cul-sec', count: multiplier };
+  return { unit: 'sips', count: stake * multiplier };
+}
+
 export function formatQuantity(quantity: PmuQuantity): string {
   const plural = quantity.count > 1 ? 's' : '';
   return quantity.unit === 'cul-sec'
