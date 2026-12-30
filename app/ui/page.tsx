@@ -26,9 +26,10 @@ import {
   type SentenceChoice
 } from '@/components/party';
 import { getMixedQuestions } from '@/lib/questionUtils';
+import type { GameId } from '@/lib/types';
 import { resolvePlayerPlaceholders } from '@/lib/playerPlaceholders';
 
-type PartyTab = 'players' | 'modes' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
+type PartyTab = 'players' | 'modes' | 'mix-selector' | 'mix-settings' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
 
 const PMU_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'] as const;
 
@@ -70,19 +71,32 @@ export default function PartyModePage() {
   const [players, setPlayers] = useState<PartyPlayer[]>([]);
   const [draft, setDraft] = useState('');
   const [mode, setMode] = useState<PartyModeId | null>('mix');
+  const mixGameOptions: readonly GameId[] = [
+    'action_ou_verite',
+    'je_nai_jamais',
+    'qui_dans_le_groupe',
+    'pour_combien',
+    'tu_preferes'
+  ];
+  const [selectedMixGames, setSelectedMixGames] = useState<GameId[]>([...mixGameOptions]);
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('mode') === 'pmu') {
+    const directMode = new URLSearchParams(window.location.search).get('mode');
+    if (directMode === 'pmu') {
       setMode('pmu');
       setTab('pmu');
+    }
+    if (directMode === 'sentence') {
+      setMode('sentence');
+      setTab('players');
     }
   }, []);
   const [hardcore, setHardcore] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
   const mixedDeck = useMemo(
-    () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: [1, 2, 3] }),
-    []
+    () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: [1, 2, 3] }, selectedMixGames),
+    [selectedMixGames]
   );
   const card = mixedDeck.length > 0
     ? {
@@ -197,11 +211,54 @@ export default function PartyModePage() {
             onClick={() => {
               if (mode === 'pmu') setTab('pmu');
               else if (mode === 'sentence') setTab('sentence');
+              else if (mode === 'mix') setTab('mix-selector');
               else setTab('card');
             }}
             className="flex min-h-[56px] w-full items-center justify-center rounded-2xl bg-neon-violet font-display text-2xl tracking-wider text-abyss transition-transform active:scale-[0.98] disabled:opacity-40"
           >
             Continuer
+          </button>
+        </section>
+      )}
+
+      {tab === 'mix-selector' && (
+        <section className="mx-auto flex h-dvh max-w-[430px] flex-col gap-4 overflow-y-auto px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+          <header className="flex flex-col gap-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan">Mix personnalisable</p>
+            <h1 className="font-display text-4xl leading-none">Choisis les jeux</h1>
+          </header>
+          <button type="button" onClick={() => setSelectedMixGames([...mixGameOptions])} className="min-h-[44px] rounded-xl border border-neon-cyan/50 bg-neon-cyan/10 text-sm font-semibold text-neon-cyan">
+            Tout sélectionner
+          </button>
+          <div className="flex flex-col gap-2">
+            {mixGameOptions.map((gameId) => {
+              const selected = selectedMixGames.includes(gameId);
+              const labels: Record<GameId, string> = {
+                action_ou_verite: 'Action ou Vérité', je_nai_jamais: 'Je n’ai jamais', qui_dans_le_groupe: 'Qui dans le groupe ?', pour_combien: 'Pour combien ?', tu_preferes: 'Tu préfères', verite_ou_bois: 'Vérité ou Bois', connais_ton_partenaire: 'Connais ton/ta partenaire'
+              };
+              return (
+                <button key={gameId} type="button" role="checkbox" aria-checked={selected} onClick={() => setSelectedMixGames((current) => current.includes(gameId) ? current.filter((id) => id !== gameId) : [...current, gameId])} className={`min-h-[52px] rounded-2xl border px-4 text-left text-sm font-semibold ${selected ? 'border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan' : 'border-white/10 bg-zinc-900/80 text-zinc-400'}`}>
+                  {labels[gameId]} {selected ? '✓' : ''}
+                </button>
+              );
+            })}
+          </div>
+          {selectedMixGames.length === 0 && <p className="text-sm text-neon-pink">Sélectionne au moins un jeu pour continuer.</p>}
+          <button type="button" disabled={selectedMixGames.length === 0} onClick={() => setTab('mix-settings')} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss disabled:opacity-40">
+            Continuer / Réglages
+          </button>
+        </section>
+      )}
+
+      {tab === 'mix-settings' && (
+        <section className="mx-auto flex h-dvh max-w-[430px] flex-col gap-4 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+          <header className="flex flex-col gap-1">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-cyan">Réglages du Mix</p>
+            <h1 className="font-display text-4xl leading-none">Prêt à mélanger ?</h1>
+          </header>
+          <p className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4 text-sm text-zinc-300">{selectedMixGames.length} jeu{selectedMixGames.length > 1 ? 'x' : ''} sélectionné{selectedMixGames.length > 1 ? 's' : ''}. Le PMU et le mode partenaire sont exclus.</p>
+          <button type="button" onClick={() => setTab('card')} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss">
+            Lancer le Mix
           </button>
         </section>
       )}
@@ -259,6 +316,7 @@ export default function PartyModePage() {
             resetRace();
             setTab('race');
           }}
+          onBackToPlayers={() => setTab('players')}
           onQuit={() => {
             setPlacedBets([]);
             setTab('modes');

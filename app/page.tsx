@@ -38,18 +38,18 @@ const games = [
     accent: 'border-emerald-500/40 hover:border-emerald-400',
   },
   {
-    id: 'connais_ton_partenaire',
-    title: 'Connais-tu ton/ta partenaire ?',
-    subtitle: 'Testez votre complicité',
-    badge: 'Duo',
-    accent: 'border-rose-500/40 hover:border-rose-400',
-  },
-  {
     id: 'tu_preferes',
     title: 'Tu préfères',
     subtitle: 'Dilemmes à choix serrés',
     badge: 'Débat',
     accent: 'border-indigo-500/40 hover:border-indigo-400',
+  },
+  {
+    id: 'connais_ton_partenaire',
+    title: 'Connais-tu ton/ta partenaire ?',
+    subtitle: 'Testez votre complicité',
+    badge: 'Duo',
+    accent: 'border-rose-500/40 hover:border-rose-400',
   },
 ];
 
@@ -130,6 +130,18 @@ export default function HomePage() {
               <span>Ouvrir le PMU</span>
               <span aria-hidden="true">→</span>
             </div>
+          </Link>
+
+          <Link
+            href="/ui?mode=sentence"
+            className="group flex flex-col justify-between rounded-2xl border border-pink-500/50 bg-zinc-950/90 p-4 transition active:scale-[0.99]"
+          >
+            <div>
+              <span className="inline-block rounded-full border border-pink-500/30 bg-pink-500/10 px-2.5 py-0.5 text-[11px] font-medium text-pink-300">Direct</span>
+              <h2 className="mt-3 text-lg font-bold text-white group-hover:text-pink-300 transition-colors">Sentence</h2>
+              <p className="mt-1 text-sm text-zinc-400">Le juge désigne le joueur puni</p>
+            </div>
+            <div className="mt-4 flex items-center justify-between text-xs font-semibold text-zinc-300"><span>Ouvrir Sentence</span><span aria-hidden="true">→</span></div>
           </Link>
 
           {games.map((game) => (

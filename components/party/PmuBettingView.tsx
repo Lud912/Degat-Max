@@ -29,6 +29,7 @@ export interface PmuBettingViewProps {
   canStartRace: boolean;
   onStartRace: () => void;
   onQuit?: () => void;
+  onBackToPlayers?: () => void;
 }
 
 const ALL_TARGETS: PmuBetTarget[] = [
@@ -182,7 +183,8 @@ export default function PmuBettingView({
   placedBets,
   canStartRace,
   onStartRace,
-  onQuit
+  onQuit,
+  onBackToPlayers
 }: PmuBettingViewProps) {
   const isBetting = currentPlayerName !== null;
   const canValidate = target !== null && stake !== null;
@@ -276,6 +278,11 @@ export default function PmuBettingView({
               </div>
             </div>
           </>
+        ) : placedBets.length === 0 ? (
+          <div className="flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-neon-pink">Aucun parieur</p>
+            <h1 className="font-display text-4xl leading-none tracking-wide">Ajoute des joueurs avant de parier</h1>
+          </div>
         ) : (
           <div className="flex flex-col gap-2">
             <p className="text-xs font-semibold uppercase tracking-[0.25em] text-neon-amber">Mises closes</p>
@@ -297,6 +304,14 @@ export default function PmuBettingView({
             >
               <Check className="h-5 w-5" aria-hidden="true" />
               Valider la mise
+            </button>
+          ) : placedBets.length === 0 && onBackToPlayers ? (
+            <button
+              type="button"
+              onClick={onBackToPlayers}
+              className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-2xl bg-neon-pink font-display text-2xl tracking-wider text-abyss"
+            >
+              Ajouter un joueur
             </button>
           ) : (
             <button

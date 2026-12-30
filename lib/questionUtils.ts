@@ -120,8 +120,8 @@ export function getMixedQuestions(options?: {
   allowCouple?: boolean;
   levels?: number[];
   selectedTags?: string[];
-}): QuestionItem[] {
-  const gameIds: GameId[] = [
+}, gameIdsOverride?: readonly GameId[]): QuestionItem[] {
+  const gameIds: readonly GameId[] = gameIdsOverride ?? [
     'verite_ou_bois',
     'action_ou_verite',
     'je_nai_jamais',

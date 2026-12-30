@@ -87,9 +87,9 @@ export function HardcoreSwitch({ checked, onCheckedChange }: HardcoreSwitchProps
 function RuleRow({ rule }: { rule: PmuRule }) {
   const { icon: Icon, className } = outcomeStyles[rule.outcome];
   return (
-    <li className="flex min-h-[48px] items-center gap-3 rounded-2xl border border-white/5 bg-white/[0.03] px-3 py-2">
-      <span className="w-10 shrink-0 font-display text-2xl leading-none tracking-wide text-zinc-50">{rule.rank}</span>
-      <span className="min-w-0 flex-1 text-[15px] font-medium text-zinc-200">{rule.label}</span>
+    <li className="grid min-h-[52px] grid-cols-[minmax(0,1fr)_auto_36px] items-center gap-2 rounded-2xl border border-white/5 bg-white/[0.03] px-3 py-2">
+      <span className="min-w-0 break-words font-display text-xl leading-tight tracking-wide text-zinc-50">{rule.rank}</span>
+      <span className="min-w-0 max-w-[150px] break-words text-right text-[14px] font-medium leading-tight text-zinc-200">{rule.label}</span>
       <span className={clsx('flex h-9 w-9 shrink-0 items-center justify-center rounded-xl', className)}>
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
