@@ -18,7 +18,8 @@ interface Props {
 export default function GameSetup({ gameId }: Props) {
   const router = useRouter();
   const [players, setPlayers] = useState<Player[]>(defaultPlayers);
-  const [selectedLevel, setSelectedLevel] = useState<1 | 2 | 3>(1);
+  type IntensityMode = 'soft' | 'medium' | 'hard' | 'tout';
+  const [selectedIntensity, setSelectedIntensity] = useState<IntensityMode>('soft');
   const [allowHot, setAllowHot] = useState(false);
   const [allowAlcohol, setAllowAlcohol] = useState(false);
   const [allowCouple, setAllowCouple] = useState(true);
@@ -39,7 +40,7 @@ export default function GameSetup({ gameId }: Props) {
         ? parsed.players.filter((player: Player) => typeof player.name === 'string' && player.name.trim().length > 0)
         : [];
       setPlayers(storedPlayers);
-      setSelectedLevel(parsed.selectedLevel ?? 1);
+      setSelectedIntensity(parsed.selectedIntensity ?? (parsed.selectedLevel === 3 ? 'hard' : parsed.selectedLevel === 2 ? 'medium' : 'soft'));
       setAllowHot(parsed.allowHot ?? false);
       setAllowAlcohol(parsed.allowAlcohol ?? false);
       setAllowCouple(parsed.allowCouple ?? true);
@@ -63,7 +64,8 @@ export default function GameSetup({ gameId }: Props) {
   const saveConfig = () => {
     const config = {
       players,
-      selectedLevel,
+      selectedIntensity,
+      selectedLevel: selectedIntensity === 'soft' ? 1 : selectedIntensity === 'medium' ? 2 : selectedIntensity === 'hard' ? 3 : 0,
       allowHot,
       allowAlcohol,
       allowCouple,
@@ -80,17 +82,25 @@ export default function GameSetup({ gameId }: Props) {
   };
 
   const handleStart = () => {
+    const intensityLevels: number[] = selectedIntensity === 'tout'
+      ? [1, 2, 3]
+      : selectedIntensity === 'soft'
+        ? [1]
+        : selectedIntensity === 'medium'
+          ? [2]
+          : [3];
     const filteredCards = getQuestionsForGame(gameId, {
       allowHot,
       allowAlcohol,
       allowCouple,
-      levels: [selectedLevel],
+      levels: intensityLevels,
       selectedTags: categoryFilter
     });
 
     if (filteredCards.length === 0) {
       const fallbackConfig = {
         players,
+        selectedIntensity: 'soft',
         selectedLevel: 1,
         allowHot: true,
         allowAlcohol: true,
@@ -130,11 +140,18 @@ export default function GameSetup({ gameId }: Props) {
   };
 
   const partyPlayers: PartyPlayer[] = players.map(({ id, name }) => ({ id, name }));
+  const availableLevels: number[] = selectedIntensity === 'tout'
+    ? [1, 2, 3]
+    : selectedIntensity === 'soft'
+      ? [1]
+      : selectedIntensity === 'medium'
+        ? [2]
+        : [3];
   const availableCards = getQuestionsForGame(gameId, {
     allowHot,
     allowAlcohol,
     allowCouple,
-    levels: [selectedLevel],
+    levels: availableLevels,
     selectedTags: categoryFilter
   }).length;
 
@@ -154,15 +171,20 @@ export default function GameSetup({ gameId }: Props) {
         <div className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-zinc-900/80 p-3">
           <div>
             <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Intensité</p>
-            <div className="grid grid-cols-3 gap-2">
-              {([1, 2, 3] as const).map((level) => (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {([
+                ['soft', 'Soft'],
+                ['medium', 'Medium'],
+                ['hard', 'Hard'],
+                ['tout', 'Tout']
+              ] as const).map(([intensity, label]) => (
                 <button
-                  key={level}
+                  key={intensity}
                   type="button"
-                  onClick={() => setSelectedLevel(level)}
-                  className={`min-h-[44px] rounded-xl border text-sm font-semibold ${selectedLevel === level ? 'border-neon-violet/60 bg-neon-violet/20 text-neon-violet' : 'border-white/10 text-zinc-400'}`}
+                  onClick={() => setSelectedIntensity(intensity)}
+                  className={`min-h-[44px] rounded-xl border text-sm font-semibold ${selectedIntensity === intensity ? 'border-neon-violet/60 bg-neon-violet/20 text-neon-violet' : 'border-white/10 text-zinc-400'}`}
                 >
-                  Niveau {level}
+                  {label}
                 </button>
               ))}
             </div>

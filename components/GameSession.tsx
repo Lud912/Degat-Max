@@ -213,7 +213,6 @@ export default function GameSession({ gameId }: Props) {
       accent="violet"
       cardLabel={currentQuestion.type}
       text={renderedText}
-      footnote={targetedPlayer?.name ? `Tour de ${targetedPlayer.name}` : undefined}
       progress={{ current: round, total: Math.max(questions.length - usedIds.length, round) }}
       onQuit={() => router.push(`/jeu/${gameId}`)}
       onPrevious={round > 1 ? () => setRound((value) => Math.max(1, value - 1)) : undefined}

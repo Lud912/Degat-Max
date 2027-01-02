@@ -25,7 +25,11 @@ function normalizeText(text: string): string {
 const legacyQuestionsMemo = ALL_QUESTIONS.map((question) => {
   const game = legacyGameMap[question.game];
   if (!game) return null;
-  const mode = question.theme === 'hot' ? ['hot'] : question.theme === 'hard' ? ['classique', 'hard'] : ['classique'];
+  const mode = question.theme === 'hot'
+    ? ['hot', 'hard']
+    : question.theme === 'hard'
+      ? ['classique', 'hard']
+      : ['classique', 'soft'];
   const tags = [...question.tags, `niveau_${question.level}`];
   let cible: QuestionItem['cible'] = 'joueur_actuel';
   if (question.type === 'never' || question.tags.includes('groupe') || question.type === 'vote') cible = 'tout_le_groupe';
@@ -46,10 +50,10 @@ function legacyToQuestionItemUnused(question: (typeof ALL_QUESTIONS)[number]): Q
   if (!game) return null;
 
   const mode = question.theme === 'hot'
-    ? ['hot']
+    ? ['hot', 'hard']
     : question.theme === 'hard'
       ? ['classique', 'hard']
-      : ['classique'];
+      : ['classique', 'soft'];
   const tags = [...question.tags, `niveau_${question.level}`];
   let cible: QuestionItem['cible'] = 'joueur_actuel';
   if (question.type === 'never' || question.tags.includes('groupe') || question.type === 'vote') cible = 'tout_le_groupe';

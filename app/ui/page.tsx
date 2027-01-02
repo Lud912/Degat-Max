@@ -79,6 +79,8 @@ export default function PartyModePage() {
     'tu_preferes'
   ];
   const [selectedMixGames, setSelectedMixGames] = useState<GameId[]>([...mixGameOptions]);
+  type MixIntensity = 'soft' | 'medium' | 'hard' | 'tout';
+  const [mixIntensity, setMixIntensity] = useState<MixIntensity>('tout');
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -102,9 +104,16 @@ export default function PartyModePage() {
   const [hardcore, setHardcore] = useState(false);
   const [cardIndex, setCardIndex] = useState(0);
   const [verdict, setVerdict] = useState<string | null>(null);
+  const mixLevels = mixIntensity === 'tout'
+    ? [1, 2, 3]
+    : mixIntensity === 'soft'
+      ? [1]
+      : mixIntensity === 'medium'
+        ? [2]
+        : [3];
   const mixedDeck = useMemo(
-    () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: [1, 2, 3] }, selectedMixGames),
-    [selectedMixGames]
+    () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: mixLevels }, selectedMixGames),
+    [selectedMixGames, mixIntensity]
   );
   const card = mixedDeck.length > 0
     ? {
@@ -277,7 +286,31 @@ export default function PartyModePage() {
             <h1 className="font-display text-4xl leading-none">Prêt à mélanger ?</h1>
           </header>
           <p className="rounded-2xl border border-white/10 bg-zinc-900/80 p-4 text-sm text-zinc-300">{selectedMixGames.length} jeu{selectedMixGames.length > 1 ? 'x' : ''} sélectionné{selectedMixGames.length > 1 ? 's' : ''}. Le PMU et le mode partenaire sont exclus.</p>
-          <button type="button" onClick={() => setTab('card')} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss">
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-[0.2em] text-zinc-400">Intensité</p>
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {([
+                ['soft', 'Soft'],
+                ['medium', 'Medium'],
+                ['hard', 'Hard'],
+                ['tout', 'Tout']
+              ] as const).map(([intensity, label]) => (
+                <button
+                  key={intensity}
+                  type="button"
+                  onClick={() => setMixIntensity(intensity)}
+                  className={`min-h-[44px] rounded-xl border text-sm font-semibold ${mixIntensity === intensity ? 'border-neon-cyan/60 bg-neon-cyan/15 text-neon-cyan' : 'border-white/10 text-zinc-400'}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center justify-between rounded-2xl border border-white/10 bg-zinc-900/80 p-4">
+            <span className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">CARTES DISPONIBLES</span>
+            <span className="font-display text-2xl text-neon-cyan">{mixedDeck.length}</span>
+          </div>
+          <button type="button" disabled={mixedDeck.length === 0} onClick={() => { setCardIndex(0); setTab('card'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss disabled:opacity-40">
             Lancer le Mix
           </button>
         </section>
