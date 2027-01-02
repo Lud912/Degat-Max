@@ -115,18 +115,35 @@ export default function PartyModePage() {
     () => getMixedQuestions({ allowHot: true, allowAlcohol: true, allowCouple: true, levels: mixLevels }, selectedMixGames),
     [selectedMixGames, mixIntensity]
   );
-  const card = mixedDeck.length > 0
+  const resolvedMixedDeck = useMemo(() => {
+    if (mode !== 'mix' || players.length < 2) return [];
+
+    const placeholderPlayers = players.map((player) => ({ id: player.id, name: player.name }));
+    return mixedDeck.map((question, index) => {
+      const currentPlayer = players[index % players.length];
+      const targetPlayer = players[(index + 1) % players.length];
+      let texte = resolvePlayerPlaceholders(
+        question.texte,
+        placeholderPlayers,
+        [],
+        `${question.id}:${index}`,
+        currentPlayer?.id,
+      );
+
+      texte = texte
+        .replace(/\{player\}/gi, currentPlayer?.name ?? 'un joueur')
+        .replace(/\{target\}/gi, targetPlayer?.name ?? 'un joueur');
+
+      return { ...question, texte };
+    });
+  }, [mixedDeck, mode, players]);
+
+  const card = resolvedMixedDeck.length > 0
     ? {
         badge: mode === 'mix' ? 'Mix' : mode === 'sentence' ? 'Sentence' : 'Classique',
         accent: (mode === 'mix' ? 'cyan' : mode === 'sentence' ? 'pink' : 'violet') as NeonAccent,
-        label: mixedDeck[cardIndex % mixedDeck.length].type,
-        text: resolvePlayerPlaceholders(
-          mixedDeck[cardIndex % mixedDeck.length].texte,
-          players.map((player) => ({ id: player.id, name: player.name })),
-          [],
-          `${mixedDeck[cardIndex % mixedDeck.length].id}:${cardIndex}`,
-          players[cardIndex % Math.max(players.length, 1)]?.id,
-        )
+        label: resolvedMixedDeck[cardIndex % resolvedMixedDeck.length].type,
+        text: resolvedMixedDeck[cardIndex % resolvedMixedDeck.length].texte,
       }
     : { badge: 'Mix', accent: 'cyan' as NeonAccent, label: 'Fin du deck', text: 'Aucune carte disponible.' };
 
@@ -356,11 +373,11 @@ export default function PartyModePage() {
           accent={card.accent}
           cardLabel={card.label}
           text={card.text}
-          progress={{ current: cardIndex + 1, total: mixedDeck.length }}
+          progress={{ current: cardIndex + 1, total: resolvedMixedDeck.length }}
           onQuit={() => setTab('modes')}
           onPrevious={() => setCardIndex((i) => Math.max(0, i - 1))}
           canGoPrevious={cardIndex > 0}
-          onNext={() => setCardIndex((i) => (i + 1) % Math.max(mixedDeck.length, 1))}
+          onNext={() => setCardIndex((i) => (i + 1) % Math.max(resolvedMixedDeck.length, 1))}
         />
       )}
 
