@@ -215,8 +215,18 @@ export default function PartyModePage() {
           onStart={() => {
             if (mode === 'sentence') setTab('sentence');
             else if (mode === 'pmu') setTab('pmu');
+            else if (mode === 'mix') {
+              if (players.length >= 2) {
+                setCardIndex(0);
+                setTab('card');
+              }
+            }
             else setTab('modes');
           }}
+          minPlayers={mode === 'mix' ? 2 : 1}
+          title={mode === 'mix' ? 'Joueurs du Mix' : undefined}
+          subtitle={mode === 'mix' ? 'Ajoute au moins 2 prénoms avant de lancer le Mix.' : undefined}
+          onBack={mode === 'mix' ? () => setTab('mix-settings') : undefined}
         />
       )}
 
@@ -310,7 +320,7 @@ export default function PartyModePage() {
             <span className="text-xs font-semibold uppercase tracking-[0.16em] text-zinc-400">CARTES DISPONIBLES</span>
             <span className="font-display text-2xl text-neon-cyan">{mixedDeck.length}</span>
           </div>
-          <button type="button" disabled={mixedDeck.length === 0} onClick={() => { setCardIndex(0); setTab('card'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss disabled:opacity-40">
+          <button type="button" disabled={mixedDeck.length === 0} onClick={() => { setCardIndex(0); setMode('mix'); setTab('players'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss disabled:opacity-40">
             Lancer le Mix
           </button>
         </section>
