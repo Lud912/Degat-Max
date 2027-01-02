@@ -155,7 +155,9 @@ export default function PartyModePage() {
     ? players[(cardIndex + 1) % players.length]?.name
     : activeResolvedCard?.cible === 'joueur_actuel'
       ? players[cardIndex % players.length]?.name
-      : null;
+      : activeResolvedCard?.cible === 'couple'
+        ? `${players[cardIndex % players.length]?.name ?? 'un joueur'} & ${players[(cardIndex + 1) % players.length]?.name ?? 'un autre joueur'}`
+        : null;
   const card = activeResolvedCard
     ? {
         badge: mode === 'mix' ? 'Mix' : mode === 'sentence' ? 'Sentence' : 'Classique',

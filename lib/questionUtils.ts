@@ -32,7 +32,13 @@ const legacyQuestionsMemo = ALL_QUESTIONS.map((question) => {
       : ['classique', 'soft'];
   const tags = [...question.tags, `niveau_${question.level}`];
   let cible: QuestionItem['cible'] = 'joueur_actuel';
-  if (question.type === 'never' || question.tags.includes('groupe') || question.type === 'vote') cible = 'tout_le_groupe';
+  if (/\b(gauche|droite|à côté|personne désignée|joueur désigné)\b/i.test(question.text)) {
+    cible = 'joueur_designe';
+  } else if (question.type === 'never' || question.type === 'vote') {
+    cible = 'tout_le_groupe';
+  } else if (/^Qui (dans le groupe|est|a)/i.test(question.text)) {
+    cible = 'tout_le_groupe';
+  }
   if (question.game === 'connais_ton_partenaire' || question.tags.includes('couple')) cible = 'couple';
   const typeMap: Record<string, QuestionType> = { question: 'question', never: 'never', defi: 'defi', dilemme: 'dilemme', action: 'defi', vote: 'question', purete: 'question', trous: 'dilemme', '10mais': 'dilemme', confession: 'confession', couple: 'question' };
   return { id: `legacy-${question.id}`, texte: question.text, jeu: [game], tags, cible, type: typeMap[question.type] ?? 'question', niveau: question.level, mode } as QuestionItem;
@@ -56,7 +62,13 @@ function legacyToQuestionItemUnused(question: (typeof ALL_QUESTIONS)[number]): Q
       : ['classique', 'soft'];
   const tags = [...question.tags, `niveau_${question.level}`];
   let cible: QuestionItem['cible'] = 'joueur_actuel';
-  if (question.type === 'never' || question.tags.includes('groupe') || question.type === 'vote') cible = 'tout_le_groupe';
+  if (/\b(gauche|droite|à côté|personne désignée|joueur désigné)\b/i.test(question.text)) {
+    cible = 'joueur_designe';
+  } else if (question.type === 'never' || question.type === 'vote') {
+    cible = 'tout_le_groupe';
+  } else if (/^Qui (dans le groupe|est|a)/i.test(question.text)) {
+    cible = 'tout_le_groupe';
+  }
   if (question.game === 'connais_ton_partenaire' || question.tags.includes('couple')) cible = 'couple';
 
   const typeMap: Record<string, QuestionType> = {
