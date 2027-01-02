@@ -26,10 +26,11 @@ import {
   type SentenceChoice
 } from '@/components/party';
 import { getMixedQuestions } from '@/lib/questionUtils';
+import { COUPLE_SUB_MODES, getCoupleQuestions, type CoupleSubModeId } from '@/lib/questions_couple';
 import type { GameId } from '@/lib/types';
 import { resolvePlayerPlaceholders } from '@/lib/playerPlaceholders';
 
-type PartyTab = 'players' | 'modes' | 'mix-selector' | 'mix-settings' | 'pmu-players' | 'pmu' | 'card' | 'sentence' | 'bets' | 'race' | 'results';
+type PartyTab = 'players' | 'modes' | 'mix-selector' | 'mix-settings' | 'couple-warning' | 'couple-names' | 'couple-selector' | 'pmu-players' | 'pmu' | 'card' | 'couple-card' | 'sentence' | 'bets' | 'race' | 'results';
 
 const PMU_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'V', 'D', 'R'] as const;
 
@@ -81,6 +82,41 @@ export default function PartyModePage() {
   const [selectedMixGames, setSelectedMixGames] = useState<GameId[]>([...mixGameOptions]);
   type MixIntensity = 'soft' | 'medium' | 'hard' | 'tout';
   const [mixIntensity, setMixIntensity] = useState<MixIntensity>('tout');
+  const [coupleWarningAccepted, setCoupleWarningAccepted] = useState(false);
+  const [coupleNameA, setCoupleNameA] = useState('');
+  const [coupleNameB, setCoupleNameB] = useState('');
+  const [selectedCoupleModes, setSelectedCoupleModes] = useState<CoupleSubModeId[]>(COUPLE_SUB_MODES.map((mode) => mode.id));
+  const [coupleAlcoholAllowed, setCoupleAlcoholAllowed] = useState(false);
+  const [coupleCardIndex, setCoupleCardIndex] = useState(0);
+  const [chronoMin, setChronoMin] = useState(15);
+  const [chronoMax, setChronoMax] = useState(90);
+  const [chronoRemaining, setChronoRemaining] = useState<number | null>(null);
+  const [chronoRunning, setChronoRunning] = useState(false);
+  const [modeExplanation, setModeExplanation] = useState<PartyModeId | null>(null);
+
+  useEffect(() => {
+    if (!chronoRunning || chronoRemaining === null) return;
+    const interval = window.setInterval(() => {
+      setChronoRemaining((value) => {
+        if (value === null) return null;
+        if (value <= 1) {
+          window.clearInterval(interval);
+          setChronoRunning(false);
+          if ('vibrate' in navigator) navigator.vibrate([180, 80, 180]);
+          try {
+            const context = new AudioContext();
+            const oscillator = context.createOscillator();
+            oscillator.connect(context.destination);
+            oscillator.start();
+            oscillator.stop(context.currentTime + 0.25);
+          } catch {}
+          return 0;
+        }
+        return value - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(interval);
+  }, [chronoRunning]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -147,6 +183,19 @@ export default function PartyModePage() {
       return { ...question, texte };
     });
   }, [mixedDeck, mode, players]);
+
+  const coupleDeck = useMemo(() => {
+    const alcoholAllowed = coupleAlcoholAllowed;
+    return getCoupleQuestions(selectedCoupleModes, alcoholAllowed).map((question, index) => {
+      const a = coupleNameA.trim() || 'A';
+      const b = coupleNameB.trim() || 'B';
+      return {
+        ...question,
+        texte: question.texte.replace(/\{A\}/g, a).replace(/\{B\}/g, b).replace(/\{A\}/gi, a).replace(/\{B\}/gi, b),
+        rotationLabel: index % 2 === 0 ? `À jouer : ${a} & ${b}` : `À jouer : ${b} & ${a}`,
+      };
+    });
+  }, [selectedCoupleModes, coupleAlcoholAllowed, coupleNameA, coupleNameB]);
 
   const activeResolvedCard = resolvedMixedDeck.length > 0
     ? resolvedMixedDeck[cardIndex % resolvedMixedDeck.length]
@@ -241,8 +290,25 @@ export default function PartyModePage() {
     setDraft('');
   };
 
+  const modeExplanationText: Record<PartyModeId, string> = {
+    classique: 'Le mode Normal fait tourner des questions, défis et dilemmes. Chaque carte indique généralement qui joue; chaque joueur peut passer son tour selon les règles convenues.',
+    mix: 'Le Mix mélange les jeux sélectionnés. Ajoute au moins 2 joueurs avant de lancer, puis les prénoms tournent sur les cartes individuelles.',
+    sentence: 'Le mode Sentence demande au juge et au groupe de désigner un joueur puni. Le but est de choisir une sentence avec consentement et limites claires.',
+    pmu: 'Le PMU fait miser chaque joueur sur les chevaux, puis tire les cartes de course. Les gains et pénalités suivent les règles affichées dans les réglages.',
+    couple: 'Le mode Couple propose des questions et défis réservés aux adultes consentants. Vous pouvez refuser ou remplacer toute carte, sans obligation ni rachat physique.'
+  };
+
   return (
     <div className="min-h-dvh bg-abyss">
+      {modeExplanation && (
+        <div role="dialog" aria-modal="true" className="fixed inset-0 z-50 flex items-end justify-center bg-black/70 p-4 sm:items-center" onClick={() => setModeExplanation(null)}>
+          <div className="w-full max-w-[430px] rounded-3xl border border-white/10 bg-zinc-950 p-5 text-zinc-50" onClick={(event) => event.stopPropagation()}>
+            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-neon-cyan">Explication</p>
+            <p className="mt-3 text-[15px] leading-relaxed text-zinc-300">{modeExplanationText[modeExplanation]}</p>
+            <button type="button" onClick={() => setModeExplanation(null)} className="mt-5 min-h-[52px] w-full rounded-2xl bg-neon-cyan font-display text-xl text-abyss">Fermer</button>
+          </div>
+        </div>
+      )}
       {tab === 'players' && (
         <PlayersScreen
           players={players}
@@ -276,11 +342,13 @@ export default function PartyModePage() {
           </header>
           <ModeSelector
             selectedId={mode}
+            onExplain={(id) => setModeExplanation(id)}
             onSelect={(id) => {
               setMode(id);
               if (id === 'mix') setTab('mix-selector');
               if (id === 'pmu') setTab('pmu-players');
               if (id === 'sentence') setTab('players');
+              if (id === 'couple') setTab('couple-warning');
             }}
           />
           <button
@@ -288,6 +356,7 @@ export default function PartyModePage() {
             onClick={() => {
               if (mode === 'pmu') setTab('pmu');
               else if (mode === 'sentence') setTab('sentence');
+              else if (mode === 'couple') setTab('couple-warning');
               else if (mode === 'mix') setTab('mix-selector');
               else setTab('card');
             }}
@@ -361,6 +430,77 @@ export default function PartyModePage() {
           <button type="button" disabled={mixedDeck.length === 0} onClick={() => { setCardIndex(0); setMode('mix'); setTab('players'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-cyan font-display text-xl text-abyss disabled:opacity-40">
             Lancer le Mix
           </button>
+        </section>
+      )}
+
+      {tab === 'couple-warning' && (
+        <section className="mx-auto flex h-dvh max-w-[430px] flex-col gap-5 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+          <header className="flex flex-col gap-2">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-pink">Avertissement adulte</p>
+            <h1 className="font-display text-5xl leading-none">Vous êtes en couple ?</h1>
+          </header>
+          <div className="rounded-3xl border border-neon-pink/30 bg-neon-pink/10 p-5 text-[15px] leading-relaxed text-zinc-200">
+            Ce mode propose des questions, défis et sujets intimes réservés aux adultes. Continuez uniquement si vous êtes tous les deux consentants, à l’aise et libres de refuser ou remplacer une carte.
+          </div>
+          <button type="button" onClick={() => setTab('modes')} className="min-h-[56px] rounded-2xl border border-white/10 bg-zinc-900/80 font-display text-xl text-zinc-200">Retour</button>
+          <button type="button" onClick={() => { setCoupleWarningAccepted(true); setTab('couple-names'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-pink font-display text-xl text-abyss">Continuer</button>
+        </section>
+      )}
+
+      {tab === 'couple-names' && (
+        <section className="mx-auto flex h-dvh max-w-[430px] flex-col gap-5 px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+          <header><p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-pink">Mode Couple</p><h1 className="font-display text-5xl leading-none">Vos prénoms</h1></header>
+          <label className="flex flex-col gap-2 text-sm text-zinc-300">Prénom A<input value={coupleNameA} onChange={(event) => setCoupleNameA(event.target.value)} maxLength={20} className="h-14 rounded-2xl border border-white/10 bg-zinc-900/80 px-4 text-zinc-50 outline-none" /></label>
+          <label className="flex flex-col gap-2 text-sm text-zinc-300">Prénom B<input value={coupleNameB} onChange={(event) => setCoupleNameB(event.target.value)} maxLength={20} className="h-14 rounded-2xl border border-white/10 bg-zinc-900/80 px-4 text-zinc-50 outline-none" /></label>
+          <button type="button" disabled={coupleNameA.trim().length === 0 || coupleNameB.trim().length === 0} onClick={() => setTab('couple-selector')} className="mt-auto min-h-[56px] rounded-2xl bg-neon-pink font-display text-xl text-abyss disabled:opacity-40">Choisir les sous-modes</button>
+        </section>
+      )}
+
+      {tab === 'couple-selector' && (
+        <section className="mx-auto flex h-dvh max-w-[430px] flex-col gap-4 overflow-y-auto px-4 pb-4 pt-[calc(env(safe-area-inset-top)+14px)] text-zinc-50">
+          <header><p className="text-xs font-semibold uppercase tracking-[0.3em] text-neon-pink">Mode Couple</p><h1 className="font-display text-4xl leading-none">Choisis vos thèmes</h1></header>
+          <div className="grid grid-cols-1 gap-2">
+            {COUPLE_SUB_MODES.map((mode) => {
+              const selected = selectedCoupleModes.includes(mode.id);
+              return <button key={mode.id} type="button" aria-pressed={selected} onClick={() => setSelectedCoupleModes((current) => selected ? current.filter((id) => id !== mode.id) : [...current, mode.id])} className={`min-h-[68px] rounded-2xl border p-3 text-left ${selected ? 'border-neon-pink/60 bg-neon-pink/10' : 'border-white/10 bg-zinc-900/80'}`}><span className="block font-display text-xl">{mode.title}</span><span className="block text-sm text-zinc-400">{mode.description}</span></button>;
+            })}
+          </div>
+          <button type="button" role="switch" aria-checked={coupleAlcoholAllowed} onClick={() => setCoupleAlcoholAllowed((value) => !value)} className="min-h-[52px] rounded-2xl border border-white/10 bg-zinc-900/80 px-4 text-left">Alcool optionnel : {coupleAlcoholAllowed ? 'ON' : 'OFF'} <span className="block text-xs text-zinc-400">Uniquement Découverte / Date et Quiz partenaire</span></button>
+          <button type="button" disabled={selectedCoupleModes.length === 0} onClick={() => { setCoupleCardIndex(0); setTab('couple-card'); }} className="mt-auto min-h-[56px] rounded-2xl bg-neon-pink font-display text-xl text-abyss disabled:opacity-40">Lancer le Couple</button>
+        </section>
+      )}
+
+      {tab === 'couple-card' && coupleDeck.length > 0 && (
+        <section className="relative h-dvh">
+        <GameCardView
+          badgeLabel="Couple"
+          accent="pink"
+          cardLabel={coupleDeck[coupleCardIndex % coupleDeck.length].coupleMode.replace(/_/g, ' ')}
+          text={coupleDeck[coupleCardIndex % coupleDeck.length].texte}
+          footnote={coupleDeck[coupleCardIndex % coupleDeck.length].rotationLabel}
+          progress={{ current: coupleCardIndex + 1, total: coupleDeck.length }}
+          onQuit={() => setTab('modes')}
+          onPrevious={() => setCoupleCardIndex((index) => Math.max(0, index - 1))}
+          canGoPrevious={coupleCardIndex > 0}
+          onNext={() => {
+            setCoupleCardIndex((index) => (index + 1) % coupleDeck.length);
+            setChronoRemaining(null);
+            setChronoRunning(false);
+          }}
+          nextLabel="Suivant"
+        />
+        {coupleDeck[coupleCardIndex % coupleDeck.length].hasChrono && (
+          <div className="absolute inset-x-0 bottom-[calc(max(0.75rem,env(safe-area-inset-bottom))+68px)] z-20 mx-auto w-[calc(100%-2rem)] max-w-[398px] rounded-2xl border border-neon-pink/30 bg-abyss/95 p-3 backdrop-blur-xl">
+            <div className="mb-2 grid grid-cols-2 gap-2">
+              <label className="text-xs text-zinc-400">Min (10–300 s)<input type="number" min={10} max={300} value={chronoMin} onChange={(event) => setChronoMin(Math.min(300, Math.max(10, Number(event.target.value) || 10)))} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-zinc-50" /></label>
+              <label className="text-xs text-zinc-400">Max (10–300 s)<input type="number" min={10} max={300} value={chronoMax} onChange={(event) => setChronoMax(Math.min(300, Math.max(10, Number(event.target.value) || 10)))} className="mt-1 h-10 w-full rounded-xl border border-white/10 bg-zinc-900 px-3 text-zinc-50" /></label>
+            </div>
+            <button type="button" onClick={() => { const min = Math.min(chronoMin, chronoMax); const max = Math.max(chronoMin, chronoMax); setChronoRemaining(Math.floor(Math.random() * (max - min + 1)) + min); setChronoRunning(true); }} className="min-h-[48px] w-full rounded-xl bg-neon-pink font-display text-xl text-abyss">
+              {chronoRunning ? `Chrono ${chronoRemaining ?? 0}s` : chronoRemaining === 0 ? '00:00 — carte suivante' : 'Lancer le chrono'}
+            </button>
+            {chronoRemaining === 0 && <button type="button" onClick={() => { setCoupleCardIndex((index) => (index + 1) % coupleDeck.length); setChronoRemaining(null); setChronoRunning(false); }} className="mt-2 min-h-[44px] w-full rounded-xl border border-neon-pink/40 text-neon-pink">Passer à la carte suivante</button>}
+          </div>
+        )}
         </section>
       )}
 

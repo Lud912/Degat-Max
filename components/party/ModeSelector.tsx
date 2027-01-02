@@ -1,8 +1,8 @@
-import { Check, Flag, Gavel, Shuffle, Sparkles, type LucideIcon } from 'lucide-react';
+import { Check, Flag, Gavel, Heart, Shuffle, Sparkles, type LucideIcon } from 'lucide-react';
 import clsx from 'clsx';
 import { accentStyles, type NeonAccent } from './accents';
 
-export type PartyModeId = 'classique' | 'mix' | 'sentence' | 'pmu';
+export type PartyModeId = 'classique' | 'mix' | 'sentence' | 'pmu' | 'couple';
 
 export interface PartyMode {
   id: PartyModeId;
@@ -18,7 +18,7 @@ export const PARTY_MODES: PartyMode[] = [
     id: 'classique',
     title: 'Classique',
     description: 'Questions et défis tour par tour, idéal pour chauffer la salle.',
-    badge: 'Pour débuter',
+    badge: 'Découverte',
     icon: Sparkles,
     accent: 'violet'
   },
@@ -26,7 +26,7 @@ export const PARTY_MODES: PartyMode[] = [
     id: 'mix',
     title: 'Mix',
     description: 'Plusieurs modes de jeu mélangés au hasard, sans PMU ni mode couple.',
-    badge: 'Populaire',
+    badge: 'Multi-jeux',
     icon: Shuffle,
     accent: 'cyan'
   },
@@ -34,7 +34,7 @@ export const PARTY_MODES: PartyMode[] = [
     id: 'sentence',
     title: 'Sentence',
     description: 'Le groupe vote, le perdant encaisse une sentence.',
-    badge: 'Sans pitié',
+    badge: 'Chrono',
     icon: Gavel,
     accent: 'pink'
   },
@@ -42,9 +42,17 @@ export const PARTY_MODES: PartyMode[] = [
     id: 'pmu',
     title: 'Le PMU',
     description: 'Mise sur ton cheval et regarde la course. Les perdants boivent.',
-    badge: 'Paris',
+    badge: 'Paris · Sans alcool',
     icon: Flag,
     accent: 'amber'
+  },
+  {
+    id: 'couple',
+    title: 'Couple',
+    description: 'Questions et défis consensuels pensés pour deux adultes.',
+    badge: 'Couple · Hot',
+    icon: Heart,
+    accent: 'pink'
   }
 ];
 
@@ -52,9 +60,10 @@ export interface ModeCardProps {
   mode: PartyMode;
   selected: boolean;
   onSelect: () => void;
+  onExplain?: () => void;
 }
 
-export function ModeCard({ mode, selected, onSelect }: ModeCardProps) {
+export function ModeCard({ mode, selected, onSelect, onExplain }: ModeCardProps) {
   const style = accentStyles[mode.accent];
   const Icon = mode.icon;
 
@@ -89,6 +98,17 @@ export function ModeCard({ mode, selected, onSelect }: ModeCardProps) {
           </span>
         </span>
         <span className="text-pretty text-sm leading-relaxed text-zinc-400">{mode.description}</span>
+        {onExplain && (
+          <span
+            role="button"
+            tabIndex={0}
+            onClick={(event) => { event.stopPropagation(); onExplain(); }}
+            onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); onExplain(); } }}
+            className="mt-1 min-h-[32px] self-start rounded-lg border border-white/10 px-2 py-1 text-xs font-semibold text-zinc-300"
+          >
+            Explication
+          </span>
+        )}
       </span>
       <span
         aria-hidden="true"
@@ -107,6 +127,7 @@ export interface ModeSelectorProps {
   modes?: PartyMode[];
   selectedId: PartyModeId | null;
   onSelect: (id: PartyModeId) => void;
+  onExplain?: (id: PartyModeId) => void;
   label?: string;
 }
 
@@ -114,12 +135,13 @@ export default function ModeSelector({
   modes = PARTY_MODES,
   selectedId,
   onSelect,
+  onExplain,
   label = 'Choisis ton mode'
 }: ModeSelectorProps) {
   return (
     <div role="radiogroup" aria-label={label} className="flex flex-col gap-3">
       {modes.map((mode) => (
-        <ModeCard key={mode.id} mode={mode} selected={selectedId === mode.id} onSelect={() => onSelect(mode.id)} />
+        <ModeCard key={mode.id} mode={mode} selected={selectedId === mode.id} onSelect={() => onSelect(mode.id)} onExplain={onExplain ? () => onExplain(mode.id) : undefined} />
       ))}
     </div>
   );
