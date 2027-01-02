@@ -148,14 +148,23 @@ export default function PartyModePage() {
     });
   }, [mixedDeck, mode, players]);
 
-  const card = resolvedMixedDeck.length > 0
+  const activeResolvedCard = resolvedMixedDeck.length > 0
+    ? resolvedMixedDeck[cardIndex % resolvedMixedDeck.length]
+    : null;
+  const activePlayerName = activeResolvedCard?.cible === 'joueur_designe'
+    ? players[(cardIndex + 1) % players.length]?.name
+    : activeResolvedCard?.cible === 'joueur_actuel'
+      ? players[cardIndex % players.length]?.name
+      : null;
+  const card = activeResolvedCard
     ? {
         badge: mode === 'mix' ? 'Mix' : mode === 'sentence' ? 'Sentence' : 'Classique',
         accent: (mode === 'mix' ? 'cyan' : mode === 'sentence' ? 'pink' : 'violet') as NeonAccent,
-        label: resolvedMixedDeck[cardIndex % resolvedMixedDeck.length].type,
-        text: resolvedMixedDeck[cardIndex % resolvedMixedDeck.length].texte,
+        label: activeResolvedCard.type,
+        text: activeResolvedCard.texte,
+        playerName: activePlayerName,
       }
-    : { badge: 'Mix', accent: 'cyan' as NeonAccent, label: 'Fin du deck', text: 'Aucune carte disponible.' };
+    : { badge: 'Mix', accent: 'cyan' as NeonAccent, label: 'Fin du deck', text: 'Aucune carte disponible.', playerName: null };
 
   const [placedBets, setPlacedBets] = useState<PmuPlacedBet[]>([]);
   const [betTarget, setBetTarget] = useState<PmuBetTarget | null>(null);
@@ -383,6 +392,7 @@ export default function PartyModePage() {
           accent={card.accent}
           cardLabel={card.label}
           text={card.text}
+          footnote={card.playerName ? `À jouer : ${card.playerName}` : undefined}
           progress={{ current: cardIndex + 1, total: resolvedMixedDeck.length }}
           onQuit={() => setTab('modes')}
           onPrevious={() => setCardIndex((i) => Math.max(0, i - 1))}
