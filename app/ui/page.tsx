@@ -132,7 +132,17 @@ export default function PartyModePage() {
 
       texte = texte
         .replace(/\{player\}/gi, currentPlayer?.name ?? 'un joueur')
-        .replace(/\{target\}/gi, targetPlayer?.name ?? 'un joueur');
+        .replace(/\{target\}/gi, targetPlayer?.name ?? 'un joueur')
+        .replace(/\{j1\}/gi, currentPlayer?.name ?? 'un joueur')
+        .replace(/\{j2\}/gi, targetPlayer?.name ?? 'un joueur');
+
+      if (question.cible === 'joueur_actuel' && !/^[^,:]{1,30},\s/i.test(texte)) {
+        texte = `${currentPlayer?.name ?? 'Un joueur'}, ${texte}`;
+      }
+
+      if (question.cible === 'joueur_designe') {
+        texte = `${targetPlayer?.name ?? 'Un joueur'} — ${texte}`;
+      }
 
       return { ...question, texte };
     });
